@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 515" role="img" aria-labelledby="title desc">
+<title id="title">Австралия. Пути из глубины материка к портам</title>
+<desc id="desc">Дарвин, Алис-Спрингс и Порт-Огаста на оси север — юг. Калгурли связан с Пертом, восточные порты — с районами за Большим Водораздельным хребтом.</desc>
+<defs>
+ <pattern id="arid" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#b1a388"/></pattern>
+ <pattern id="teeth" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M0 0v7" stroke="#665043" stroke-width="3"/></pattern>
+ <marker id="arrow" viewBox="0 0 10 8" refX="8" refY="4" markerWidth="6" markerHeight="5" orient="auto"><path d="M0 0 9 4 0 8Z" fill="#55564a"/></marker>
+ <style>text{font:16px Georgia,serif;fill:#272e29}.city{font:bold 17px Arial,sans-serif;paint-order:stroke;stroke:#fffdf4;stroke-width:3px;stroke-linejoin:round}.region{font:italic 15px Georgia,serif;fill:#6c6658}.route{fill:none;stroke:#55564a;stroke-width:2;stroke-dasharray:6 3;marker-end:url(#arrow)}.pin{fill:#272e29;stroke:#fffdf4;stroke-width:2}.halo{fill:none;stroke:#ac552e;stroke-width:3;opacity:0}g:target .halo{opacity:1}g:target .city{fill:#9d421e}</style>
+</defs>
+<rect width="650" height="515" fill="#fffdf4"/>
+<path d="M47 230 60 189 103 170 124 129 151 121 166 85 203 106 225 75 253 74 261 44 287 54 302 40 337 55 327 86 360 110 389 123 405 105 425 25 442 88 469 117 480 152 512 171 534 205 563 245 552 293 532 337 510 369 495 409 462 419 435 408 418 419 390 410 370 375 349 369 342 390 330 377 335 348 310 372 291 347 265 335 227 323 195 326 152 347 113 343 79 361 58 344 55 304 42 268Z" fill="#f1ecdd" stroke="#776f5c" stroke-width="1.6"/>
+<path d="m437 438 35 0-7 23-13 10-11-13Z" fill="#f1ecdd" stroke="#776f5c"/>
+<path d="M91 230Q129 163 224 148T378 160Q445 200 417 267T306 319L202 294 117 303Z" fill="url(#arid)"/>
+<text x="159" y="218" class="region">Засушливые внутренние районы</text>
+<path id="divide" d="M425 62Q435 120 464 155T514 246L517 281 509 309M506 320 497 333M491 346Q465 387 430 402" fill="none" stroke="url(#teeth)" stroke-width="11"/>
+<path d="M425 62Q435 120 464 155T514 246L517 281 509 309M506 320 497 333M491 346Q465 387 430 402" fill="none" stroke="#665043" stroke-width="3"/>
+<text x="385" y="146" class="region" transform="rotate(49 385 146)">Большой Водораздельный хр.</text>
+<path d="M324 284 343 312 340 340M353 354 361 374" fill="none" stroke="#665043" stroke-width="4"/>
+<path d="M261 200 280 198M290 198 303 200" stroke="#665043" stroke-width="4"/>
+<g class="route"><path d="M285 193Q277 127 252 78"/><path d="M287 208Q293 272 334 341"/><path d="M340 348 355 369"/><path d="M146 300 67 315"/><path d="M498 253 551 245"/><path d="M466 322 530 321"/><path d="M460 340 518 341"/><path d="M396 380 435 406"/></g>
+<g fill="#977345"><path d="m266 104 5 5-5 5-5-5zm48 84 5 5-5 5-5-5zm-165 105 5 5-5 5-5-5zm249 79 5 5-5 5-5-5z"/></g>
+<text x="276" y="111" class="region">Пайн-Крик</text><text x="322" y="196" class="region">Арлтунга</text>
+<g id="perth" transform="translate(61 316)"><circle class="halo" r="10"/><circle class="pin" r="5"/><text class="city" x="-12" y="24" text-anchor="start">Перт</text></g>
+<g id="kalgoorlie" transform="translate(149 298)"><circle class="halo" r="10"/><circle class="pin" r="5"/><text class="city" x="-37" y="-12" text-anchor="start">Калгурли — Боулдер</text></g>
+<g id="darwin" transform="translate(251 74)"><circle class="halo" r="10"/><circle class="pin" r="5"/><text class="city" x="4" y="-12" text-anchor="start">Дарвин</text></g>
+<g id="alice" transform="translate(285 202)"><circle class="halo" r="10"/><circle class="pin" r="5"/><text class="city" x="-4" y="-13" text-anchor="end">Алис-Спрингс</text></g>
+<g id="augusta" transform="translate(335 345)"><circle class="halo" r="10"/><circle class="pin" r="5"/><text class="city" x="-8" y="-4" text-anchor="end">Порт-Огаста</text></g>
+<g id="adelaide" transform="translate(357 373)"><circle class="halo" r="10"/><circle class="pin" r="5"/><text class="city" x="-8" y="19" text-anchor="end">Аделаида</text></g>
+<g id="melbourne" transform="translate(435 408)"><circle class="halo" r="10"/><circle class="pin" r="5"/><text class="city" x="-8" y="22" text-anchor="end">Мельбурн</text></g>
+<g id="sydney" transform="translate(523 342)"><circle class="halo" r="10"/><circle class="pin" r="5"/><text class="city" x="8" y="14" text-anchor="start">Сидней</text></g>
+<g id="newcastle" transform="translate(534 321)"><circle class="halo" r="10"/><circle class="pin" r="5"/><text class="city" x="8" y="-3" text-anchor="start">Ньюкасл</text></g>
+<g id="brisbane" transform="translate(557 245)"><circle class="halo" r="10"/><circle class="pin" r="5"/><text class="city" x="-7" y="-12" text-anchor="end">Брисбен</text></g>
+<path d="M32 478H618" stroke="#d0c9b7"/><g font-size="15"><circle cx="39" cy="499" r="4"/><text x="50" y="504">город</text><path d="M120 499h28" stroke="#665043" stroke-width="4"/><text x="156" y="504">хребет</text><path d="m239 493 6 6-6 6-6-6Z" fill="#977345"/><text x="253" y="504">добыча</text><path class="route" d="M350 499h29"/><text x="388" y="504">направление связей</text></g></svg>

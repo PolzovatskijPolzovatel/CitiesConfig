@@ -15,13 +15,13 @@ const TYPES={
  u:{name:'U-образная',short:'U-образная',tone:'#347676',soft:'#e1eeee',glyph:'<path d="M5 5v6a7 7 0 0 0 14 0V5"/><circle cx="12" cy="18" r="1.7" fill="currentColor" stroke="none"/>'},
  radical:{name:'Радикал (√)',short:'Радикал',tone:'#776b3b',soft:'#eee9d8',glyph:'<path d="m3 11 4-2 4 10 4-14h6"/><circle cx="15" cy="5" r="1.6" fill="currentColor" stroke="none"/>'},
  divide:{name:'Связь водоразделов',short:'Водораздел',tone:'#844d69',soft:'#f1e2eb',glyph:'<path d="m3 8 6 4-6 4m18-8-6 4 6 4M9 12h6"/>'},
- frontier:{name:'Природный рубеж',short:'Рубеж',tone:'#94640d',soft:'#f0e5cb',glyph:'<path d="M3 12h18M6 8v8m6-8v8m6-8v8"/>'},
+ frontier:{name:'Природный рубеж',short:'Рубеж',tone:'#94640d',soft:'#f0e5cb',glyph:'<path d="M2 14Q10 14 22 8" stroke-dasharray="4 2 1 2"/>'},
  barrier:{name:'Барьер',short:'Барьер',tone:'#805238',soft:'#f1e7dd',glyph:'<path d="M3 12h18M5 16l4-4m1 4 4-4m1 4 4-4"/>'},
  river:{name:'Река',short:'Река',tone:'#357e99',soft:'#e0eef4',glyph:'<path d="M6 3c12 5-12 10 4 18M17 4l-4 5"/>'},
  lake:{name:'Водный объект',short:'Водный объект',tone:'#408caa',soft:'#deedf4',glyph:'<path d="M4 8 9 4l8 2 4 7-6 7-9-2-3-5Z" fill="currentColor" fill-opacity=".25"/>'},
- channel:{name:'Канал проницаемости',short:'Канал',tone:'#2f7182',soft:'#e0eef0',glyph:'<path d="M3 8h18M3 16h18" stroke-dasharray="3 2"/><path d="m13 10 3 2-3 2M7 12h9"/>'},
- massif:{name:'Массив',short:'Массив',tone:'#5b7050',soft:'#e7ecdb',glyph:'<path d="m3 18 6-11 4 6 3-4 5 9H3zM9 7l1-3"/>'},
- core:{name:'Ядро / узел',short:'Ядро',tone:'#386451',soft:'#e2ede4',glyph:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>'},
+ channel:{name:'Канал проницаемости',short:'Канал проницаемости',tone:'#82653b',soft:'#e0eef0',glyph:'<path d="M2 10c6 0 9-6 20-6M2 17c7 0 12-7 20-7"/>'},
+ massif:{name:'Массив',short:'Массив',tone:'#5b7050',soft:'#e7ecdb',glyph:'<path d="M3 9 9 4 17 6 21 13 16 20 5 18Z" fill="currentColor" fill-opacity=".38"/>'},
+ core:{name:'Город',short:'Город',tone:'#386451',soft:'#e2ede4',glyph:'<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>'},
  vector:{name:'Вектор связи',short:'Вектор',tone:'#42677a',soft:'#e2ebf0',glyph:'<path d="M4 18 19 5m-7 0h7v7"/>'}
 };
 const EXAMPLES=[
@@ -661,7 +661,7 @@ function setupCollections(){
    menu.innerHTML='<button type="button" data-set="all">Все объекты</button><button type="button" data-set="lectures">Из лекций Рогачёва</button><button type="button" data-set="work">Самостоятельные</button><button type="button" data-set="sahel">Сахель</button>'
     +userCollections.map(set=>'<button type="button" data-set="'+esc(set.id)+'">'+esc(set.title)+'</button>').join('')
     +'<label>Лекция<select id="setLesson"><option value="">Все</option>'+[3,4,5,6,7].map(n=>'<option value="'+n+'">Лекция '+n+'</option>').join('')+'</select></label>'
-    +'<label>Тип конфигурации<select id="setType"><option value="">Все типы</option>'+Object.entries(TYPES).map(([key,value])=>'<option value="'+key+'">'+value.name+'</option>').join('')+'</select></label>';
+    +'<label>Тип конфигурации<select id="setType"><option value="">Все типы</option>'+Object.entries(TYPES).filter(([key])=>key!=='core').map(([key,value])=>'<option value="'+key+'">'+value.name+'</option>').join('')+'</select></label>';
    $('setLesson').onchange=e=>choose(e.target.value?'lesson-'+e.target.value:'lectures');
    $('setType').onchange=e=>{
      typeFilter=e.target.value||'any';applyFilter();togglePop(button,menu,false);
@@ -682,12 +682,18 @@ function setupCollections(){
 const naturalHitCache=new WeakMap();
 let naturalPicking=false;
 let naturalHover=null;
+let pickDrawings=[];
+function allDrawings(){
+ return [...new Map([...effectiveBuiltins(),...items.filter(item=>!item.deleted&&item.geometry&&!isCity(item))].map(shape=>[shape.id,shape])).values()];
+}
 
 function setNaturalPicking(enabled){
  naturalPicking=enabled;
+ pickDrawings=enabled?allDrawings():[];
+ hideCityChooser();
  $('naturalMapPick')?.setAttribute('aria-pressed',String(enabled));
  map.classList.toggle('picking-natural',enabled);
- clearNaturalHover();refresh();
+ clearNaturalHover();renderItems();
 }
 function clearNaturalHover(){
  if(!naturalHover)return;
@@ -731,7 +737,7 @@ function measureNaturalGeometry(parts,x,y,tolerance){
  }
  return distance<tolerance*tolerance?{inside:false,distance}:null;
 }
-function findNaturalHit(px,py,tolerancePixels=8,preferRiver=false){
+function findNaturalHit(px,py,tolerancePixels=8,preferRiver=false,hits=null){
  const scale=vis.base*vis.zoom;
  const lon=vis.lon+(px-vis.width/2)/scale;
  const y=vis.y+(py-vis.height/2)/scale;
@@ -751,6 +757,7 @@ function findNaturalHit(px,py,tolerancePixels=8,preferRiver=false){
      if(!hit)continue;
      const specificity=(candidate.east-candidate.west)*(candidate.bottom-candidate.top);
      const order=hit.inside?0:1;
+     if(hits)hits.push({feature,offset,order,distance:hit.distance,specificity});
      if(!best||order<best.order||
         order===best.order&&(hit.distance<best.distance||
           hit.distance===best.distance&&specificity<best.specificity)){
@@ -760,11 +767,37 @@ function findNaturalHit(px,py,tolerancePixels=8,preferRiver=false){
  }
  return best;
 }
+function mapRelationHits(x,y,pixels,preferRiver){
+ const hits=[];
+ findNaturalHit(x,y,pixels,preferRiver,hits);
+ const k=vis.base*vis.zoom, tolerance=pixels/k;
+ const lon=vis.lon+(x-vis.width/2)/k, north=vis.y+(y-vis.height/2)/k;
+ for(const feature of pickDrawings){
+   if(feature.id===selected||preferRiver&&feature.type!=='river')continue;
+   const box=packedHitGeometry(feature);
+   if(north<box.top-tolerance||north>box.bottom+tolerance)continue;
+   for(const offset of [-360,0,360]){
+     if(lon-offset<box.west-tolerance||lon-offset>box.east+tolerance)continue;
+     const hit=measureNaturalGeometry(box.parts,lon-offset,north,tolerance);
+     if(hit)hits.push({feature,offset,distance:hit.distance,order:hit.inside?2:1});
+     else for(const part of geometryParts(feature.geometry)){
+       if(!part.point)continue;
+       const [px,py]=point(...part.point),distance=((px-x)**2+(py-y)**2)/(k*k);
+       if(distance<=tolerance*tolerance)hits.push({feature,offset,distance,order:1});
+     }
+   }
+ }
+ if(!preferRiver)for(const {item} of markerEls){
+   if(item.id===selected)continue;
+   const [px,py]=point(item.lon,item.lat),distance=((px-x)**2+(py-y)**2)/(k*k);
+   if(distance<=tolerance*tolerance)hits.push({feature:item,offset:0,distance,order:-1,city:true});
+ }
+ hits.sort((a,b)=>a.order-b.order||a.distance-b.distance);
+ const seen=new Set();
+ return hits.filter(hit=>!seen.has(hit.feature.id)&&seen.add(hit.feature.id));
+}
 function activeMapHit(x,y,tolerance,preferRiver){
- const existing=preferRiver?null:editorRelatedHit(x,y,tolerance);
- const natural=findNaturalHit(x,y,tolerance,preferRiver);
- if(existing&&(!natural||existing.order<=natural.order&&existing.distance<=Math.max(natural.distance,0.000001)))return existing;
- return natural;
+ return mapRelationHits(x,y,tolerance,preferRiver)[0];
 }
 function showNaturalHover(x,y,preferRiver=false){
  const hit=activeMapHit(x,y,8,preferRiver);
@@ -773,7 +806,7 @@ function showNaturalHover(x,y,preferRiver=false){
  if(hit.feature!==naturalHover?.feature||hit.offset!==naturalHover.offset){
    const {feature,offset}=hit;
    const path=svgNode('path',{
-     d:projectedPath(feature.geometry),
+     d:hit.city?'':projectedPath(feature.geometry),
      class:geometryParts(feature.geometry).some(part=>part.area)?'natural-hover-lake':'natural-hover-line',
      'vector-effect':'non-scaling-stroke','fill-rule':'evenodd',
      transform:'translate('+offset+' 0)'
@@ -787,8 +820,18 @@ function showNaturalHover(x,y,preferRiver=false){
  tooltip.style.top=clamp(y+14,6,Math.max(6,vis.height-tooltip.offsetHeight-6))+'px';
 }
 function linkNaturalAt(x,y,tolerance=8,preferRiver=false){
- const hit=activeMapHit(x,y,tolerance,preferRiver);
- if(hit)$('editorForm')?.toggleRelation?.(hit.feature.id);
+ const hits=mapRelationHits(x,y,tolerance,preferRiver);
+ if(!hits.length)return;
+ const toggle=hit=>{const form=$('editorForm');if(hit.city)form?.togglePeer?.(hit.feature.id);else form?.toggleRelation?.(hit.feature.id);};
+ if(hits.length===1){toggle(hits[0]);return;}
+ const menu=$('cityChooser');menu.replaceChildren();menu.setAttribute('aria-label','Выберите объект связи');
+ for(const hit of hits){
+   const button=document.createElement('button');button.type='button';button.className='city-choice';
+   button.dataset.pickId=hit.feature.id;button.textContent=hit.feature.title+' · '+(hit.city?'Город':TYPES[hit.feature.type]?.name||hit.feature.kind);
+   button.onclick=()=>{hideCityChooser();toggle(hit);};menu.append(button);
+ }
+ const close=document.createElement('button');close.type='button';close.textContent='Закрыть';close.onclick=hideCityChooser;menu.append(close);
+ menu.hidden=false;
 }
 
 ;
@@ -1246,7 +1289,7 @@ function renderSpatial(){
  const display=new Map([...effectiveBuiltins().filter(shape=>shape.links.some(id=>matching.has(id))),
    ...items.filter(item=>!item.deleted&&item.geometry&&item.geometry.type!=='Point'&&(matching.has(item.id)||item.links?.some(id=>matching.has(id)))),
    ...related].map(shape=>[shape.id,shape]));
- const shapes=[...display.values()].filter(shape=>shape.id!==drawing?.replacing);
+ const shapes=[...(naturalPicking?new Map([...pickDrawings,...related].map(shape=>[shape.id,shape])).values():display.values())].filter(shape=>shape.id!==drawing?.replacing);
  if(drawing?.points.length){
    const points=drawing.points.slice();
    if(drawing.cursor&&!drawing.editing)points.push(drawing.cursor);
@@ -1276,7 +1319,16 @@ function renderSpatial(){
        path.setAttribute('class','water-fill');group.append(path);
        const open=d;
        group.append(svgNode('path',{d:open,class:'line'}));
-     }else group.append(path);
+     }else {
+       group.append(path);
+       if(shape.type==='barrier'&&!part.area){
+         group.append(svgNode('path',{d,fill:'none',stroke:type.tone,'stroke-width':active?7:4,'stroke-dasharray':'1 5',opacity:active?1:.55,'vector-effect':'non-scaling-stroke','pointer-events':'none'}));
+       }
+       if(shape.type==='channel'&&!part.area){
+         path.style.strokeWidth=active?'5':'3.5';
+         group.append(svgNode('path',{d,fill:'none',stroke:'#fff8e6','stroke-width':active?2.5:1.6,'vector-effect':'non-scaling-stroke','pointer-events':'none'}));
+       }
+     }
      if((isCustom||mode==='edit')&&!drawing&&!moving){
        const hit=svgNode('path',{d,class:part.area?'feature-hit inside':'feature-hit','fill-rule':'evenodd','data-feature':shape.id,'aria-hidden':'true'});
        group.append(hit);
@@ -1342,8 +1394,10 @@ function relatedDiagram(item){
      const outline=d;
      return '<path d="'+d+'" fill="'+color+'" fill-opacity=".25" fill-rule="evenodd"/><path d="'+outline+'" fill="none" stroke="'+color+'" stroke-width="1.8"/>';
    }
-   const dash=['barrier','frontier','vector','current'].includes(feature.type)?' stroke-dasharray="5 3"':'';
-   return '<path d="'+d+'" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="'+(area?color:'none')+'" fill-opacity=".2" fill-rule="evenodd"'+dash+(['vector','current'].includes(feature.type)&&!area?' marker-end="url(#scheme-arrow)"':'')+'><title>'+esc(feature.title)+'</title></path>';
+   const dash=feature.type==='frontier'?' stroke-dasharray="8 3 1 3"':['vector','current'].includes(feature.type)?' stroke-dasharray="5 3"':'';
+   if(feature.type==='barrier'&&!area)return '<path d="'+d+'" stroke="'+color+'" stroke-width="2.5" fill="none"/><path d="'+d+'" stroke="'+color+'" stroke-width="6" stroke-dasharray="1 4" fill="none"/>';
+   if(feature.type==='channel'&&!area)return '<path d="'+d+'" stroke="'+color+'" stroke-width="4.4" fill="none"/><path d="'+d+'" stroke="#fff8e6" stroke-width="2" fill="none"/>';
+   return '<path d="'+d+'" stroke="'+color+'" stroke-width="'+(feature.type==='barrier'?3.3:1.8)+'" stroke-linecap="round" stroke-linejoin="round" fill="'+(area?color:'none')+'" fill-opacity=".2" fill-rule="evenodd"'+dash+(['vector','current'].includes(feature.type)&&!area?' marker-end="url(#scheme-arrow)"':'')+'><title>'+esc(feature.title)+'</title></path>';
  }).join('');
  const [x,y]=position([item.lon,item.lat]);
  const node=isCity(item)?'<g data-city-anchor>'+diagramNode(item,x,y,4.4)+'</g>':'';
@@ -1449,26 +1503,6 @@ function relatedShapes(item,state=itemRelations(item),includeExcluded=false){
    ...state.related.map(effectiveObject)];
  const byId=new Map(shapes.filter(Boolean).map(shape=>[shape.id,shape]));
  return [...byId.values()].filter(shape=>includeExcluded||!state.excluded.includes(shape.id));
-}
-function editorRelatedHit(px,py,tolerancePixels){
- const item=chosen();
- if(!item||!$('editorForm')?.readRelations)return null;
- const k=vis.base*vis.zoom,tolerance=tolerancePixels/k;
- const lon=vis.lon+(px-vis.width/2)/k,y=vis.y+(py-vis.height/2)/k;
- let closest=null;
- for(const feature of relatedShapes(item,itemRelations(item),true)){
-   const packed=packedHitGeometry(feature);
-   for(const offset of [-360,0,360]){
-     const x=lon-offset;
-     if(x<packed.west-tolerance||x>packed.east+tolerance||y<packed.top-tolerance||y>packed.bottom+tolerance)continue;
-     const hit=measureNaturalGeometry(packed.parts,x,y,tolerance);
-     if(hit&&(!closest||((hit.inside?0:1)<closest.order)||
-        (hit.inside?0:1)===closest.order&&hit.distance<closest.distance)){
-       closest={feature,offset,order:hit.inside?0:1,distance:hit.distance};
-     }
-   }
- }
- return closest;
 }
 
 ;
@@ -1680,7 +1714,7 @@ function startSharedAtlas(){
 }
 
 ;
-const CITY_TYPES=Object.keys(TYPES).filter(type=>!LINE_TYPES.has(type)||type==='frontier');
+const CITY_TYPES=Object.keys(TYPES).filter(type=>type!=='core'&&(!LINE_TYPES.has(type)||type==='frontier'));
 const canonicalType=type=>type==='current'?'vector':type;
 function configurationTypes(item){
  return [...new Set([item.type,...(Array.isArray(item.types)?item.types:[])].map(canonicalType))].filter(type=>Object.hasOwn(TYPES,type));
@@ -1703,7 +1737,7 @@ function articleSections(item){
 function setupConfigurationEditor(item){
  const panel=$('configurationControls'),form=$('editorForm');
  if(!panel)return;
- const selectedTypes=new Set(configurationTypes(item));
+ const selectedTypes=new Set(configurationTypes(item).filter(key=>key!=='core'));
  const drafts=new Map(configurationSections(item).map(section=>[section.type,section.article]));
  let primary=item.type;
  panel.innerHTML='<fieldset class="configuration-types"><legend>Типы конфигураций</legend>'+CITY_TYPES.map(type=>'<label '+tone(type)+'><input type="checkbox" value="'+type+'"'+(selectedTypes.has(type)?' checked':'')+'>'+glyph(type)+TYPES[type].name+'</label>').join('')+'</fieldset>';
@@ -1720,15 +1754,18 @@ function setupConfigurationEditor(item){
    const checkbox=e.target.closest('input[type="checkbox"]');if(!checkbox)return;
    readDrafts();
    if(checkbox.checked)selectedTypes.add(checkbox.value);else selectedTypes.delete(checkbox.value);
-   if(!selectedTypes.size){selectedTypes.add(checkbox.value);checkbox.checked=true;toast('Выберите хотя бы один тип');return;}
+   
    if(!selectedTypes.has(primary)){
-     primary=[...selectedTypes][0];$('itemType').value=primary;
+     const previous=primary;primary=[...selectedTypes][0]||'core';$('itemType').value=primary;
+     if(!drafts.has(primary)&&(previous==='core'||primary==='core'))drafts.set(primary,drafts.get(previous));
      $('editorText').innerHTML=drafts.get(primary)||'';
    }
    dirty=true;renderSections();
  };
  $('itemType').onchange=()=>{
-   readDrafts();primary=$('itemType').value;selectedTypes.add(primary);
+   readDrafts();const previous=primary;primary=$('itemType').value;
+   if(primary==='core')selectedTypes.clear();else selectedTypes.add(primary);
+   if(!drafts.has(primary)&&(previous==='core'||primary==='core'))drafts.set(primary,drafts.get(previous));
    for(const checkbox of panel.querySelectorAll('input'))checkbox.checked=selectedTypes.has(checkbox.value);
    $('editorText').innerHTML=drafts.get(primary)||'';dirty=true;renderSections();
  };
@@ -2192,7 +2229,15 @@ function normalize(arr){
  return arr.map(raw=>{
    if(!raw||!Object.hasOwn(TYPES,canonicalType(raw.type))||typeof raw.lat!=='number'||typeof raw.lon!=='number'||!Number.isFinite(raw.lat)||!Number.isFinite(raw.lon))throw new Error('Неверный знак');
    const id=String(raw.id||'');if(!/^[\w-]{1,60}$/.test(id)||ids.has(id))throw new Error('Неверный идентификатор');ids.add(id);
-   const type=canonicalType(raw.type);
+   let type=canonicalType(raw.type);
+   if(type==='core'&&(!raw.geometry||raw.geometry.type==='Point')){
+     const actual=raw.types?.find(key=>CITY_TYPES.includes(key));
+     if(actual){
+       type=actual;
+       const section=raw.sections?.find(entry=>entry.type===actual)?.article||'';
+       raw={...raw,type,article:[raw.article,section].filter(Boolean).join('')};
+     }
+   }
    const original=STARTERS.find(e=>e.id===id);
    const types=configurationTypes({...raw,type}).filter(key=>raw.geometry&&raw.geometry.type!=='Point'?key===type:key===type||CITY_TYPES.includes(key));
    const sections=types.filter(key=>key!==type).map(key=>({type:key,article:cleanHTML(raw.sections?.find(section=>section?.type===key)?.article||'')}));
@@ -2369,7 +2414,7 @@ function renderFilter(){
  }
  $('typeFilter').hidden=layer==='work';
  const filter=$('typeSelect'), relevant=new Set(items.filter(item=>!item.deleted&&inCollection(item)&&ofLayer(item,layer)).flatMap(configurationTypes));
- filter.innerHTML='<option value="any">Все типы</option>'+Object.entries(TYPES).filter(([type])=>relevant.has(type)).map(([type,t])=>'<option value="'+type+'">'+t.name+'</option>').join('');
+ filter.innerHTML='<option value="any">Все типы</option>'+Object.entries(TYPES).filter(([type])=>type!=='core'&&relevant.has(type)).map(([type,t])=>'<option value="'+type+'">'+t.name+'</option>').join('');
  if(typeFilter!=='any'&&!relevant.has(typeFilter))filter.add(new Option(TYPES[typeFilter].name,typeFilter));
  refreshCollectionHighlight();
  filter.value=typeFilter;
@@ -2377,7 +2422,7 @@ function renderFilter(){
 function renderItems(){
  clearCityProximity();hideCityChooser();
  renderFilter();
- const visible=visibleItems();
+ const visible=naturalPicking?items.filter(item=>!item.deleted):visibleItems();
  markerEls=visible.filter(item=>!item.geometry||item.geometry.type==='Point').map(item=>{
    const el=document.createElement('button');
    el.className='marker'+(item.id===selected?' selected':'');
@@ -2401,7 +2446,7 @@ function renderCollection(){
    const el=document.createElement('button');
    el.className='index-button'+(item.id===selected?' active':'');
    el.innerHTML='<span class="finder-dot" style="background:'+markerColor(item)+'"></span><span>'+esc(item.title)+'</span>'+(item.place?'<small>'+esc(item.place)+'</small>':'');
-   el.onclick=()=>{if(naturalPicking){$('editorForm')?.togglePeer?.(item.id);return;}selectItem(item.id);center(item);togglePop($('finderButton'),$('finder'),false);};
+   el.onclick=()=>{if(naturalPicking){const form=$('editorForm');if(isCity(item))form?.togglePeer?.(item.id);else form?.toggleRelation?.(item.id);return;}selectItem(item.id);center(item);togglePop($('finderButton'),$('finder'),false);};
    collection.append(el);
  }
  if(!collection.children.length)collection.textContent='Нет результатов';
@@ -2479,7 +2524,7 @@ function renderEditor(item){
  const editorLabel=shape?TYPES[item.type].name:'Город';
  detail.setAttribute('aria-label',editorLabel);
  const legacy=!item.geometry&&LINE_TYPES.has(item.type);
- const options=Object.entries(TYPES).filter(([key])=>shape||CITY_TYPES.includes(key)||key===item.type).map(([k,t])=>'<option value="'+k+'"'+(k===item.type?' selected':'')+'>'+t.name+'</option>').join('');
+ const options=Object.entries(TYPES).filter(([key])=>key===item.type||(key==='core'?!shape:shape||CITY_TYPES.includes(key))).map(([k,t])=>'<option value="'+k+'"'+(k===item.type?' selected':'')+'>'+(k==='core'?'Без конфигурации':t.name)+'</option>').join('');
  detail.innerHTML='<div class="detail-inner"><div class="editor-top"><div><h2>'+esc(editorLabel)+'</h2></div><button id="closeItem" class="detail-close" aria-label="Закрыть" title="Закрыть">'+icon('close')+'</button></div><form id="editorForm"><div class="editor-fields"><label>Название<input id="itemTitle" value="'+esc(item.title)+'" maxlength="100" required></label><label>Место или страна<input id="itemPlace" value="'+esc(item.place)+'" maxlength="100" placeholder="Например, Германия"></label><label>Условный знак<select id="itemType" aria-label="Условный знак">'+options+'</select></label><div class="editor-location"><span class="coordinates" id="editCoord">'+coord(item)+'</span><button type="button" id="moveItem">'+icon('pin')+(shape?' Изменить геометрию':legacy?' Нарисовать':' Перенести')+'</button></div></div>'+(shape?'<div id="linkControls"></div>':'<div id="configurationControls"></div><div id="naturalControls"></div><div id="cityCollections"></div>')+'<div id="schemeControls"></div>'+editorToolbar()+'<div id="editorText" role="textbox" aria-label="Текст статьи" aria-multiline="true" class="article-body editable" contenteditable="true" data-placeholder="Опишите, как конфигурация повлияла на появление города…">'+item.article+'</div><div id="additionalArticles"></div><div class="detail-actions editor-actions"><button type="submit" class="primary">'+icon('check')+' Сохранить</button><button type="button" id="deleteItem" class="delete">'+icon('trash')+' Удалить</button></div><div id="deleteConfirm" class="delete-confirm" hidden>Удалить знак и его статью?<br><button type="button" id="deleteYes">Удалить</button><button type="button" id="deleteNo">Отмена</button></div></form></div>';
  $('closeItem').onclick=closeDetail;
  let links=[...(item.links||[])];
@@ -2707,7 +2752,7 @@ function hideCityChooser(){ const chooser=$('cityChooser');if(chooser)chooser.hi
 function showCityChooser(candidates){
  let chooser=$('cityChooser');
  if(!chooser){chooser=document.createElement('div');chooser.id='cityChooser';chooser.className='city-chooser popover';chooser.setAttribute('aria-label','Выберите город');$('workspace').append(chooser);}
- chooser.replaceChildren();
+ chooser.replaceChildren();chooser.setAttribute('aria-label','Выберите город');
  const close=document.createElement('button');close.className='chooser-close';close.setAttribute('aria-label','Закрыть выбор города');close.innerHTML=icon('close');close.onclick=hideCityChooser;chooser.append(close);
  for(const {item} of candidates){
    const button=document.createElement('button');button.className='city-choice';button.textContent=item.title+' — '+configurationTypes(item).map(type=>TYPES[type].name).join(', ');
@@ -2859,7 +2904,7 @@ const drawingTools=[
  {key:'river',type:'river',label:'Река',geometry:'line'},
  {key:'lake',type:'lake',label:'Водный объект',geometry:'area'},
  {key:'barrier',type:'barrier',label:'Барьер',geometry:'line'},
- {key:'channel',type:'channel',label:'Канал',geometry:'line'},
+ {key:'channel',type:'channel',label:'Канал проницаемости',geometry:'line'},
  {key:'massif',type:'massif',label:'Массив',geometry:'area'},
  {key:'vector',type:'vector',label:'Вектор',geometry:'line'},
  {key:'frontier',type:'frontier',label:'Рубеж',geometry:'line'}
