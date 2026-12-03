@@ -550,7 +550,7 @@ function setupNaturalPicker(item){
  const panel=$('naturalControls');
  const form=$('editorForm');
  const state={natural:[...(item.natural||[])],excluded:[...(item.excluded||[])],related:[...(item.related||[])],peers:[...(item.peers||[])]};
- panel.innerHTML='<label class="link-picker">Связи<input id="naturalQuery" type="search" placeholder="Название реки, озера, города или хребта"></label><button type="button" id="naturalMapPick" aria-pressed="false" title="Щелчок добавляет или убирает связь. Alt показывает реку под озером.">Выбрать на карте</button><select id="naturalKind" aria-label="Вид объекта"><option value="all">Все</option><option value="mountain">Горные хребты</option><option value="river">Реки</option><option value="city">Города</option><option value="lake">Озёра</option><option value="older">Исторические и сухие озёра</option></select><div id="naturalResults" class="natural-results" hidden></div><div id="naturalChips" class="linked-cities"></div>';
+ panel.innerHTML='<div class="compact-relation"><label for="naturalQuery">Связи</label><input id="naturalQuery" type="search" placeholder="Название реки, озера, города или хребта"><button type="button" id="naturalMapPick" aria-pressed="false" title="Щелчок добавляет или убирает связь. Alt показывает реку под озером.">Выбрать на карте</button></div><select id="naturalKind" aria-label="Вид объекта"><option value="all">Все</option><option value="mountain">Горные хребты</option><option value="river">Реки</option><option value="city">Города</option><option value="lake">Озёра</option><option value="older">Исторические и сухие озёра</option></select><div id="naturalResults" class="natural-results" hidden></div><div id="naturalChips" class="linked-cities"></div>';
  const query=$('naturalQuery'),kind=$('naturalKind'),results=$('naturalResults'),chips=$('naturalChips');
  form.readNatural=()=>state.natural;
  form.readRelations=()=>state;
@@ -661,7 +661,7 @@ function setupCollections(){
    menu.innerHTML='<button type="button" data-set="all">Все объекты</button><button type="button" data-set="lectures">Из лекций Рогачёва</button><button type="button" data-set="work">Самостоятельные</button><button type="button" data-set="sahel">Сахель</button>'
     +userCollections.map(set=>'<button type="button" data-set="'+esc(set.id)+'">'+esc(set.title)+'</button>').join('')
     +'<label>Лекция<select id="setLesson"><option value="">Все</option>'+[3,4,5,6,7].map(n=>'<option value="'+n+'">Лекция '+n+'</option>').join('')+'</select></label>'
-    +'<label>Тип конфигурации<select id="setType"><option value="">Все типы</option>'+Object.entries(TYPES).filter(([key])=>key!=='core').map(([key,value])=>'<option value="'+key+'">'+value.name+'</option>').join('')+'</select></label>';
+    +'<label>Тип конфигурации<select id="setType"><option value="">Все типы</option>'+Object.entries(TYPES).filter(([key])=>CITY_TYPES.includes(key)).map(([key,value])=>'<option value="'+key+'">'+value.name+'</option>').join('')+'</select></label>';
    $('setLesson').onchange=e=>choose(e.target.value?'lesson-'+e.target.value:'lectures');
    $('setType').onchange=e=>{
      typeFilter=e.target.value||'any';applyFilter();togglePop(button,menu,false);
@@ -837,41 +837,41 @@ function linkNaturalAt(x,y,tolerance=8,preferRiver=false){
 ;
 // Approximate geographic traces for the models. Coordinates are longitude, latitude.
 const FEATURE_ROWS = [
- ['passau','channel','Дунай','12.7,48.82 13.09,48.67 13.33,48.60 13.47,48.575 13.65,48.52 14.29,48.31'],
- ['passau','channel','Инн','12.83,48.23 13.10,48.35 13.32,48.48 13.47,48.575'],
- ['passau','channel','Ильц','13.49,48.84 13.45,48.68 13.47,48.575'],
- ['glasgow','channel','Клайд','-5.14,55.99 -4.78,55.95 -4.48,55.93 -4.252,55.864 -4.08,55.8'],
- ['glasgow','channel','Форт','-3.94,56.10 -3.75,56.10 -3.6,56.03 -3.34,56.02 -2.85,56.13'],
+ ['passau','river','Дунай','12.7,48.82 13.09,48.67 13.33,48.60 13.47,48.575 13.65,48.52 14.29,48.31'],
+ ['passau','river','Инн','12.83,48.23 13.10,48.35 13.32,48.48 13.47,48.575'],
+ ['passau','river','Ильц','13.49,48.84 13.45,48.68 13.47,48.575'],
+ ['glasgow','river','Клайд','-5.14,55.99 -4.78,55.95 -4.48,55.93 -4.252,55.864 -4.08,55.8'],
+ ['glasgow','river','Форт','-3.94,56.10 -3.75,56.10 -3.6,56.03 -3.34,56.02 -2.85,56.13'],
  ['glasgow','vector','Канал Форт — Клайд','-4.49,55.93 -4.31,55.91 -4.17,55.96 -3.96,56.00 -3.72,56.02'],
  ['glasgow','channel','Ответвление к Глазго','-4.30,55.90 -4.285,55.883 -4.251,55.873'],
- ['sarajevo','channel','Миляцка','18.30,43.85 18.36,43.85 18.414,43.856 18.46,43.853 18.53,43.839'],
+ ['sarajevo','river','Миляцка','18.30,43.85 18.36,43.85 18.414,43.856 18.46,43.853 18.53,43.839'],
  ['sarajevo','barrier','Озрен','18.30,43.96 18.42,43.94 18.50,43.91 18.56,43.87'],
  ['sarajevo','barrier','Игман — Требевич','18.23,43.74 18.34,43.79 18.44,43.811 18.53,43.84'],
  ['sarajevo','massif','Сараевское поле','18.24,43.86 18.36,43.89 18.414,43.86 18.35,43.82 18.27,43.817',true],
- ['khartoum omdurman khartoum-north','channel','Белый Нил','32.18,13.7 32.37,14.66 32.48,15.64'],
- ['khartoum omdurman khartoum-north','channel','Голубой Нил','34.0,13.1 33.52,14.35 32.48,15.64'],
- ['khartoum omdurman khartoum-north cairo alexandria','channel','Нил','32.48,15.64 32.65,16.4 33.94,17.7'],
- ['nizhny','channel','Ока','41.9,55.64 42.20,55.89 43.17,56.24 43.98,56.33'],
- ['nizhny bolgar kazan','channel','Волга','42.1,56.94 43.98,56.33 46.35,56.11 48.3,55.87 49.15,55.78 49.33,55.3 48.92,54.86 48.38,54.32'],
- ['bolgar kazan','channel','Кама','52.4,55.62 51.82,55.50 50.61,55.42 49.33,55.3'],
- ['cairo alexandria','channel','Розеттский рукав','31.22,29.6 31.236,30.044 31.14,30.29 30.74,30.77 30.42,31.43'],
+ ['khartoum omdurman khartoum-north','river','Белый Нил','32.18,13.7 32.37,14.66 32.48,15.64'],
+ ['khartoum omdurman khartoum-north','river','Голубой Нил','34.0,13.1 33.52,14.35 32.48,15.64'],
+ ['khartoum omdurman khartoum-north cairo alexandria','river','Нил','32.48,15.64 32.65,16.4 33.94,17.7'],
+ ['nizhny','river','Ока','41.9,55.64 42.20,55.89 43.17,56.24 43.98,56.33'],
+ ['nizhny bolgar kazan','river','Волга','42.1,56.94 43.98,56.33 46.35,56.11 48.3,55.87 49.15,55.78 49.33,55.3 48.92,54.86 48.38,54.32'],
+ ['bolgar kazan','river','Кама','52.4,55.62 51.82,55.50 50.61,55.42 49.33,55.3'],
+ ['cairo alexandria','river','Розеттский рукав','31.22,29.6 31.236,30.044 31.14,30.29 30.74,30.77 30.42,31.43'],
  ['cairo alexandria portsaid','massif','Дельта Нила','31.15,30.22 30.41,30.67 30.02,31.20 31.03,31.58 32.17,31.25 31.79,30.65',true],
- ['cairo alexandria','channel','Думьятский рукав','31.14,30.29 31.23,30.9 31.7,31.46 31.81,31.52'],
- ['volgograd','channel','Волга','44.95,49.6 44.55,49.0 44.51,48.71 45.42,48.04 46.19,47.68'],
- ['volgograd','channel','Дон','43.62,50.0 43.9,49.04 43.53,48.6 42.7,48.34 41.84,47.67'],
+ ['cairo alexandria','river','Думьятский рукав','31.14,30.29 31.23,30.9 31.7,31.46 31.81,31.52'],
+ ['volgograd','river','Волга','44.95,49.6 44.55,49.0 44.51,48.71 45.42,48.04 46.19,47.68'],
+ ['volgograd','river','Дон','43.62,50.0 43.9,49.04 43.53,48.6 42.7,48.34 41.84,47.67'],
  ['volgograd','vector','Волго-Донской канал','43.55,48.60 44.07,48.61 44.47,48.49'],
- ['baghdad babylon','channel','Тигр','43.43,34.61 44.36,33.315 45.84,32.47 47.44,31.19'],
- ['baghdad babylon','channel','Евфрат','42.36,34.02 43.78,33.39 44.42,32.543 45.2,31.74 46.24,30.97'],
- ['moscow','channel','Верхняя Волга','33.5,57.0 35.91,56.86 36.82,56.72 38.85,57.5'],
- ['moscow','channel','Ока','36.26,53.2 36.28,54.5 37.44,54.9 39.56,54.74 40.91,54.5'],
+ ['baghdad babylon','river','Тигр','43.43,34.61 44.36,33.315 45.84,32.47 47.44,31.19'],
+ ['baghdad babylon','river','Евфрат','42.36,34.02 43.78,33.39 44.42,32.543 45.2,31.74 46.24,30.97'],
+ ['moscow','river','Верхняя Волга','33.5,57.0 35.91,56.86 36.82,56.72 38.85,57.5'],
+ ['moscow','river','Ока','36.26,53.2 36.28,54.5 37.44,54.9 39.56,54.74 40.91,54.5'],
  ['moscow','vector','Волго-Окская перемычка','36.82,56.72 37.62,55.75 37.44,54.90'],
- ['orsha vitebsk','channel','Западная Двина','32.2,55.6 30.21,55.19 29.3,55.48 28.5,55.53'],
- ['orsha vitebsk','channel','Днепр','32.05,54.78 30.42,54.51 30.26,53.9 30.34,53.1'],
+ ['orsha vitebsk','river','Западная Двина','32.2,55.6 30.21,55.19 29.3,55.48 28.5,55.53'],
+ ['orsha vitebsk','river','Днепр','32.05,54.78 30.42,54.51 30.26,53.9 30.34,53.1'],
  ['orsha vitebsk','vector','Орша — Витебск','30.42,54.51 30.21,55.19'],
- ['brussels-x brussels-d','channel','Шельда','3.4,50.27 3.7,50.7 3.72,51.06 4.38,51.22'],
- ['brussels-x brussels-d','channel','Маас','4.73,50.1 4.88,50.47 5.57,50.63 5.7,50.85'],
+ ['brussels-x brussels-d','river','Шельда','3.4,50.27 3.7,50.7 3.72,51.06 4.38,51.22'],
+ ['brussels-x brussels-d','river','Маас','4.73,50.1 4.88,50.47 5.57,50.63 5.7,50.85'],
  ['brussels-d','barrier','Высокая Бельгия','4.1,50.1 4.85,50.25 5.6,50.31 6.16,50.44'],
- ['chicago duluth minneapolis','channel','Миссисипи','-93.09,45.0 -93.13,44.94 -92.48,44.46 -91.45,43.0 -91.14,42.2 -90.22,41.5 -91.43,40.4'],
+ ['chicago duluth minneapolis','river','Миссисипи','-93.09,45.0 -93.13,44.94 -92.48,44.46 -91.45,43.0 -91.14,42.2 -90.22,41.5 -91.43,40.4'],
  ['chicago','channel','Озеро Мичиган','-87.64,41.88 -87.02,42.55 -87.15,43.75 -86.65,44.67 -85.45,45.85'],
  ['chicago','vector','К бассейну Миссисипи','-87.63,41.88 -88.19,41.48 -89.4,41.33 -90.22,41.5'],
  ['duluth minneapolis','channel','Верхнее озеро','-92.1,46.76 -91.33,47.37 -89.71,47.83 -87.71,47.23'],
@@ -908,10 +908,10 @@ const FEATURE_ROWS = [
  ['vienna bratislava','channel','Дунайский проход','15.78,48.33 16.373,48.208 16.94,48.13 17.108,48.149 17.60,47.99'],
  ['vienna bratislava','barrier','Альпы','15.38,47.85 15.9,47.94 16.29,48.12'],
  ['vienna bratislava','barrier','Малые Карпаты','17.10,48.21 17.32,48.45 17.56,48.66'],
- ['dresden','channel','Эльба','14.27,50.78 14.22,50.91 13.93,50.98 13.74,51.05 13.48,51.17'],
+ ['dresden','river','Эльба','14.27,50.78 14.22,50.91 13.93,50.98 13.74,51.05 13.48,51.17'],
  ['dresden','barrier','Рудные горы','12.62,50.44 13.21,50.59 13.78,50.75'],
  ['dresden','barrier','Западные отроги Судет','15.24,50.81 14.78,50.91 14.40,51.0'],
- ['smolensk','channel','Днепр','33.03,54.9 32.05,54.78 31.49,54.75'],
+ ['smolensk','river','Днепр','33.03,54.9 32.05,54.78 31.49,54.75'],
  ['smolensk','barrier','Духовщинская возвышенность','31.78,55.15 32.40,55.24 32.71,55.4'],
  ['smolensk','barrier','Смоленско-Московская возвышенность','31.70,54.52 32.38,54.54 33.04,54.68'],
  ['derbent','barrier','Отроги Кавказа','47.65,42.5 48.01,42.13 48.17,41.98 48.43,41.70'],
@@ -920,29 +920,29 @@ const FEATURE_ROWS = [
  ['grozny gudermes','massif','Чеченская равнина','44.99,43.28 45.84,43.42 46.27,43.35 45.93,43.18 45.25,43.15',true],
  ['grozny gudermes','vector','Вход в Чеченскую равнину','46.45,43.28 46.10,43.35 45.69,43.32'],
  ['kutaisi','massif','Колхидская низменность','41.65,42.46 42.3,42.52 42.72,42.27 42.33,42.03 41.72,41.83',true],
- ['kutaisi','channel','Риони','42.72,42.27 42.35,42.2 41.98,42.25 41.67,42.14'],
+ ['kutaisi','river','Риони','42.72,42.27 42.35,42.2 41.98,42.25 41.67,42.14'],
  ['ganja','massif','Куринская низменность','46.36,40.68 47.11,41.0 48.27,40.54 49.24,39.30 47.72,39.16 46.98,40.03',true],
- ['ganja','channel','Кура','45.68,41.1 46.67,41.06 47.1,40.76 48.04,40.08 49.4,39.3'],
+ ['ganja','river','Кура','45.68,41.1 46.67,41.06 47.1,40.76 48.04,40.08 49.4,39.3'],
  ['florence','barrier','Апеннины','10.15,44.21 10.62,44.12 11.16,44.05 11.58,43.84'],
  ['florence','barrier','Коллине-Металлифере','10.36,43.18 10.78,43.24 11.11,43.57'],
- ['florence','channel','Арно','10.28,43.67 10.67,43.71 11.03,43.71 11.256,43.769'],
+ ['florence','river','Арно','10.28,43.67 10.67,43.71 11.03,43.71 11.256,43.769'],
  ['milan turin','massif','Паданская низменность','7.69,45.07 9.13,45.69 11.54,45.55 12.33,45.12 11.22,44.42 9.32,44.89 8.36,44.69',true],
- ['milan turin','channel','По','7.69,45.07 8.46,45.12 9.14,45.09 9.85,45.02 11.18,44.98 12.47,44.96'],
+ ['milan turin','river','По','7.69,45.07 8.46,45.12 9.14,45.09 9.85,45.02 11.18,44.98 12.47,44.96'],
  ['tehran','barrier','Эльбурс — Хорасанские горы','50.3,36.36 51.42,35.86 53.57,36.1 56.2,37.56 58.93,37.28'],
  ['tehran','barrier','Кухруд','50.66,35.08 51.77,34.05 54.62,32.02 56.42,31.16'],
  ['tehran','massif','Деште-Кевир','51.92,35.15 54.25,35.73 56.64,34.85 56.42,33.5 53.07,33.73',true],
- ['yaroslavl kostroma','channel','Волга','38.72,58.07 39.06,57.84 39.88,57.63 40.93,57.77 41.41,57.56'],
+ ['yaroslavl kostroma','river','Волга','38.72,58.07 39.06,57.84 39.88,57.63 40.93,57.77 41.41,57.56'],
  ['yaroslavl','vector','Плещеево озеро — Неро — Волга','38.79,56.74 39.42,57.16 39.88,57.63'],
  ['kostroma','vector','Чухломское — Галичское — Волга','42.67,58.78 42.25,58.38 40.93,57.77'],
- ['budapest','channel','Дунай','18.73,47.79 19.08,47.72 19.04,47.50 18.94,47.31'],
- ['warsaw','channel','Изгиб Вислы','21.83,51.44 21.40,51.86 21.01,52.23 20.58,52.43 19.75,52.55'],
+ ['budapest','river','Дунай','18.73,47.79 19.08,47.72 19.04,47.50 18.94,47.31'],
+ ['warsaw','river','Изгиб Вислы','21.83,51.44 21.40,51.86 21.01,52.23 20.58,52.43 19.75,52.55'],
  ['warsaw','vector','В сторону Вильнюса','21.01,52.23 23.21,53.13 25.28,54.69'],
  ['portsaid','channel','Суэцкий канал','32.30,31.266 32.32,30.84 32.34,30.58 32.45,30.25 32.55,29.97'],
  ['alexandria','vector','Выход дельты к западному морскому подходу','31.15,30.22 30.61,30.87 29.918,31.2 29.37,31.49'],
- ['venice','channel','По и дельта','10.39,45.04 11.3,44.99 12.25,44.98 12.56,44.96'],
+ ['venice','river','По и дельта','10.39,45.04 11.3,44.99 12.25,44.98 12.56,44.96'],
  ['venice','vector','Морской подход к Венеции','12.91,45.02 12.61,45.30 12.316,45.44'],
  ['timbuktu gao sokoto kano kukawa el-fasher el-obeid','frontier','Рубеж Сахары и Сахеля','-12.7,14.8 -7.7,15.3 -3.0,16.77 -0.04,16.27 2.0,14.5 5.235,13.06 8.592,12.0 13.566,12.92 19.0,13.4 25.349,13.63 30.217,13.18 34.5,12.75'],
- ['timbuktu gao','channel','Северная излучина Нигера','-6.31,14.5 -4.84,15.56 -3.32,16.57 -2.62,16.92 -1.15,16.86 -0.044,16.27 0.23,15.7'],
+ ['timbuktu gao','river','Северная излучина Нигера','-6.31,14.5 -4.84,15.56 -3.32,16.57 -2.62,16.92 -1.15,16.86 -0.044,16.27 0.23,15.7'],
  ['timbuktu','vector','Караванный подход к Томбукту','-4.2,21.7 -3.54,19.32 -3.002,16.766'],
  ['gao','vector','Караванный подход к Гао','1.0,21.5 0.88,18.6 -0.044,16.267'],
  ['sokoto','vector','Караванный подход к Сокото','4.35,18.1 5.1,15.4 5.235,13.061'],
@@ -953,7 +953,7 @@ const FEATURE_ROWS = [
  ['kyoto kobe osaka','massif','Озеро Бива','135.89,34.98 135.91,35.15 135.93,35.27 136.07,35.49 136.22,35.44 136.25,35.27 136.13,35.19 136.0,35.09',true],
  ['kyoto kobe osaka','channel','Ось Вакаса — Бива — Осакский залив','135.68,35.59 136.04,35.35 135.94,35.12 135.77,35.01 135.66,34.87 135.50,34.69 135.38,34.54'],
  ['kyoto kobe osaka','vector','Киото — Кобе — Осака','135.77,35.01 135.50,34.69 135.196,34.691'],
- ['vladimir nizhny moscow','channel','Клязьма','37.0,55.98 38.29,55.86 39.47,55.89 40.41,56.1 41.18,56.44 42.86,56.19'],
+ ['vladimir nizhny moscow','river','Клязьма','37.0,55.98 38.29,55.86 39.47,55.89 40.41,56.1 41.18,56.44 42.86,56.19'],
  ['samara ufa chelyabinsk omsk novosibirsk kharkiv','frontier','Лесостепной рубеж','36.23,49.99 42.0,51.39 45.6,52.27 50.10,53.20 55.96,54.73 61.40,55.16 67.9,55.12 73.37,54.99 82.92,55.03'],
  ['nizhny kazan perm yekaterinburg','frontier','Рубеж смешанного леса и тайги','39.4,56.6 43.98,56.33 49.11,55.80 52.05,56.78 56.25,58.01 60.61,56.84'],
  ['hanover salzgitter magdeburg halle leipzig dresden-frontier','frontier','Северное предгорье Средней Германии','6.97,51.48 8.14,51.93 9.74,52.38 10.33,52.16 11.63,52.13 11.97,51.48 12.37,51.34 13.74,51.05'],
@@ -963,31 +963,31 @@ const FEATURE_ROWS = [
  ['stockholm stockholm-t gothenburg sigtuna','vector','Озёрная ось средней Швеции','18.069,59.329 17.64,59.38 16.27,59.38 15.72,59.23 14.4,59.19 13.62,58.91 12.66,58.50 11.974,57.708'],
  ['murmansk monchegorsk kandalaksha','vector','Кольский залив — Имандра — Кандалакшский залив','33.36,69.28 33.08,68.96 33.04,68.44 32.94,67.94 32.7,67.52 32.41,67.16 33.08,66.78'],
  ['vladivostok ussuriysk spassk','vector','Амурский залив — Ханка','131.89,43.12 131.87,43.35 131.95,43.80 132.33,44.19 132.83,44.59 132.78,45.02'],
- ['lviv-u kharkiv-u','channel','Днепр','30.51,50.45 31.46,49.75 32.05,49.43 33.43,49.02 35.04,48.46 35.06,47.85'],
- ['zubtsov dubna','channel','Волга','34.14,56.24 34.58,56.18 35.41,56.38 35.91,56.86 37.17,56.74 37.53,57.08'],
- ['rybinsk yuryevets','channel','Волга','38.49,58.14 38.86,58.05 39.91,57.63 40.93,57.76 42.38,57.47 43.10,57.32'],
- ['saratov','channel','Волга','47.72,52.51 47.12,52.13 46.62,51.91 46.035,51.53 45.92,51.27 45.86,50.8'],
- ['ulyanovsk cheboksary','channel','Волга','46.84,56.11 47.25,56.14 48.14,56.09 48.9,55.7 49.2,55.14 48.45,54.31'],
- ['astrakhan','channel','Волга','47.04,47.55 47.71,47.12 48.05,46.64 48.05,46.35 48.12,46.13 48.60,45.9'],
- ['marseille toulon','channel','Рона','4.83,44.92 4.81,44.14 4.65,43.81 4.72,43.63 4.84,43.34'],
+ ['lviv-u kharkiv-u','river','Днепр','30.51,50.45 31.46,49.75 32.05,49.43 33.43,49.02 35.04,48.46 35.06,47.85'],
+ ['zubtsov dubna','river','Волга','34.14,56.24 34.58,56.18 35.41,56.38 35.91,56.86 37.17,56.74 37.53,57.08'],
+ ['rybinsk yuryevets','river','Волга','38.49,58.14 38.86,58.05 39.91,57.63 40.93,57.76 42.38,57.47 43.10,57.32'],
+ ['saratov','river','Волга','47.72,52.51 47.12,52.13 46.62,51.91 46.035,51.53 45.92,51.27 45.86,50.8'],
+ ['ulyanovsk cheboksary','river','Волга','46.84,56.11 47.25,56.14 48.14,56.09 48.9,55.7 49.2,55.14 48.45,54.31'],
+ ['astrakhan','river','Волга','47.04,47.55 47.71,47.12 48.05,46.64 48.05,46.35 48.12,46.13 48.60,45.9'],
+ ['marseille toulon','river','Рона','4.83,44.92 4.81,44.14 4.65,43.81 4.72,43.63 4.84,43.34'],
  ['marseille toulon','vector','Восточный подход к портам','4.84,43.34 5.37,43.30 5.93,43.12'],
- ['baku','channel','Кура','47.8,40.22 48.55,40.03 49.1,39.7 49.25,39.36 49.41,39.30'],
+ ['baku','river','Кура','47.8,40.22 48.55,40.03 49.1,39.7 49.25,39.36 49.41,39.30'],
  ['baku','vector','От дельты Куры к Баку','49.4,39.3 49.60,39.89 49.87,40.41'],
- ['hochiminh','channel','Меконг','104.93,11.56 105.43,11.03 105.67,10.42 106.11,10.28 106.70,9.96'],
+ ['hochiminh','river','Меконг','104.93,11.56 105.43,11.03 105.67,10.42 106.11,10.28 106.70,9.96'],
  ['hochiminh','vector','Морской подход к Хошимину','107.03,10.26 106.79,10.44 106.695,10.777'],
- ['karachi','channel','Инд','68.37,25.38 68.22,24.68 67.89,24.15 67.47,23.99'],
+ ['karachi','river','Инд','68.37,25.38 68.22,24.68 67.89,24.15 67.47,23.99'],
  ['karachi','vector','Подход к Карачи','66.55,24.49 67.01,24.86'],
- ['johannesburg','channel','Вааль','30.35,-26.21 29.6,-26.64 28.73,-26.91 27.93,-26.75 27.35,-26.91'],
+ ['johannesburg','river','Вааль','30.35,-26.21 29.6,-26.64 28.73,-26.91 27.93,-26.75 27.35,-26.91'],
  ['johannesburg','channel','Крокодиловая река','27.92,-26.06 27.86,-25.8 27.73,-25.35 27.41,-24.65'],
  ['johannesburg','barrier','Витватерсранд','27.47,-26.15 27.85,-26.12 28.05,-26.19 28.58,-26.23'],
- ['lviv','channel','Днестр','23.0,49.25 23.42,49.46 24.15,49.39 24.88,49.14'],
- ['lviv','channel','Западный Буг','24.54,49.88 24.38,50.11 24.22,50.48 24.04,50.72'],
+ ['lviv','river','Днестр','23.0,49.25 23.42,49.46 24.15,49.39 24.88,49.14'],
+ ['lviv','river','Западный Буг','24.54,49.88 24.38,50.11 24.22,50.48 24.04,50.72'],
  ['lviv','barrier','Розточье','23.17,50.24 23.64,49.98 24.04,49.84'],
- ['tbilisi','channel','Кура','43.60,42.02 44.12,41.99 44.72,41.84 44.827,41.715 45.24,41.45'],
- ['tbilisi','channel','Риони','43.0,42.54 42.72,42.27 42.35,42.2 41.98,42.25 41.67,42.14'],
+ ['tbilisi','river','Кура','43.60,42.02 44.12,41.99 44.72,41.84 44.827,41.715 45.24,41.45'],
+ ['tbilisi','river','Риони','43.0,42.54 42.72,42.27 42.35,42.2 41.98,42.25 41.67,42.14'],
  ['tbilisi','vector','Между бассейнами Риони и Куры','42.72,42.27 43.45,42.01 44.827,41.715'],
- ['salt-lake','channel','Грин-Ривер','-109.48,41.52 -109.18,40.93 -109.74,40.31 -110.16,39.11 -110.14,38.19'],
- ['salt-lake','channel','Снейк','-111.29,43.38 -112.04,43.49 -112.65,43.08 -113.67,42.5 -114.47,42.59'],
+ ['salt-lake','river','Грин-Ривер','-109.48,41.52 -109.18,40.93 -109.74,40.31 -110.16,39.11 -110.14,38.19'],
+ ['salt-lake','river','Снейк','-111.29,43.38 -112.04,43.49 -112.65,43.08 -113.67,42.5 -114.47,42.59'],
  ['salt-lake','vector','Межбассейновое направление','-112.04,43.49 -111.89,40.76 -109.74,40.31'],
  ['addis','vector','К долине Голубого Нила','38.74,9.03 37.89,10.31 37.38,11.60'],
  ['addis','vector','К Красному морю','38.74,9.03 40.79,10.41 43.14,11.6'],
@@ -1361,17 +1361,46 @@ function renderSpatial(){
  positionSpatialFrame();
 }
 
+let schemeCoastRows=null,schemeCoastRequest=null;
+function coastForDiagram(item,scale,originX,originY){
+ if(!item.schemeCoast)return '';
+ if(!schemeCoastRows){
+   const embedded=document.getElementById('embeddedCoast');
+   if(embedded)schemeCoastRows=JSON.parse(embedded.textContent);
+   else {
+     if(!schemeCoastRequest)schemeCoastRequest=fetch('./scheme-coast.json').then(response=>{
+       if(!response.ok)throw Error();return response.json();
+     }).then(rows=>{
+       schemeCoastRows=rows;
+       if(mode==='edit')$('editorForm')?.renderSchemePreview?.();
+       else if(chosen()?.schemeCoast)renderDetail();
+     }).catch(()=>toast('Не удалось загрузить береговую линию')).finally(()=>{schemeCoastRequest=null;});
+     return '';
+   }
+ }
+ const output=[];
+ for(const offset of [-360,0,360]){
+   const dx=originX+(offset-item.lon)*scale,dy=originY-py(item.lat)*scale;
+   const left=-dx/scale,right=(310-dx)/scale,top=-dy/scale,bottom=(122-dy)/scale;
+   const paths=[];
+   for(const [west,north,east,south,path] of schemeCoastRows){
+     if(west<=right&&east>=left&&north<=bottom&&south>=top)paths.push(path);
+   }
+   if(paths.length)output.push('<path transform="translate('+dx+' '+dy+') scale('+scale+')" d="'+paths.join('')+'" vector-effect="non-scaling-stroke" stroke="#688c97" stroke-width="1.1" fill="none"/>');
+ }
+ return '<g class="scheme-coast">'+output.join('')+'</g>';
+}
 function relatedDiagram(item){
  const linked=[...relatedShapes(item),...(item.geometry&&item.geometry.type!=='Point'?[item]:[])];
  const peers=(itemRelations(item).peers||[]).map(id=>items.find(city=>city.id===id)).filter(isCity);
- if(!linked.length&&!peers.length)return '';
+ if(!linked.length&&!peers.length&&!item.schemeCoast)return '';
  const traces=[];
  for(const feature of linked){
    for(const part of geometryParts(feature.geometry)){
      if(part.paths?.some(path=>path.length))traces.push({feature,...part,paths:part.paths.filter(path=>path.length)});
    }
  }
- if(!traces.length&&!peers.length)return '';
+ if(!traces.length&&!peers.length&&!item.schemeCoast)return '';
  const project=([lon,lat])=>[wrap(lon-item.lon),py(lat)-py(item.lat)];
  let minX=0,maxX=0,minY=0,maxY=0;
  for(const {paths} of traces)for(const path of paths)for(const position of path){
@@ -1382,7 +1411,8 @@ function relatedDiagram(item){
  for(const peer of peers){
    const [x,y]=project([peer.lon,peer.lat]);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
  }
- const scale=Math.min(276/Math.max(.001,maxX-minX),96/Math.max(.001,maxY-minY))*positiveSchemeZoom(item.schemeZoom);
+ const coastOnly=maxX===minX&&maxY===minY&&item.schemeCoast;
+ const scale=(coastOnly?160:Math.min(276/Math.max(.001,maxX-minX),96/Math.max(.001,maxY-minY)))*positiveSchemeZoom(item.schemeZoom);
  const position=coord=>{
    const [x,y]=project(coord);
    return [(155+(x-(minX+maxX)/2)*scale+finiteSchemeNumber(item.schemePanX)).toFixed(2),(61+(y-(minY+maxY)/2)*scale+finiteSchemeNumber(item.schemePanY)).toFixed(2)];
@@ -1407,7 +1437,7 @@ function relatedDiagram(item){
  }).join('');
  const objects=[...new Map(traces.map(({feature})=>[feature.title,feature])).values()];
  const key=objects.map(feature=>'<span class="key-item"><i style="background:'+TYPES[feature.type].tone+'"></i>'+esc(feature.title)+'</span>').join('');
- return '<figure class="scheme"><svg viewBox="0 0 310 122" role="img" aria-label="Схема: '+esc(item.title)+'">'+'<defs><marker id="scheme-arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="context-stroke"/></marker></defs>'+paths+otherCities+node+'</svg><figcaption class="scheme-key">'+key+'</figcaption></figure>';
+ return '<figure class="scheme"><svg viewBox="0 0 310 122" role="img" aria-label="Схема: '+esc(item.title)+'">'+'<defs><marker id="scheme-arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="context-stroke"/></marker></defs>'+coastForDiagram(item,scale,Number(x),Number(y))+paths+otherCities+node+'</svg><figcaption class="scheme-key">'+key+'</figcaption></figure>';
 }
 
 ;
@@ -1529,8 +1559,8 @@ function setupCityCollections(item,form){
  const created=[];
  if(collectionDraftOverride){membership=new Set(collectionDraftOverride.membership);created.push(...collectionDraftOverride.created);collectionDraftOverride=null;}
  form.readCollectionsDraft=()=>({membership:[...membership],created:structuredClone(created)});
- panel.innerHTML='<label class="link-picker">Коллекции<select id="cityCollectionSelect" aria-label="Добавить в коллекцию"></select></label><div id="cityCollectionChips" class="linked-cities"></div><div class="new-collection"><input id="newCollectionName" type="text" maxlength="80" placeholder="Название коллекции" aria-label="Название коллекции"><button type="button" id="newCollectionButton">Создать</button></div>';
- const select=$('cityCollectionSelect'), name=$('newCollectionName');
+ panel.innerHTML='<div class="compact-collection"><label for="newCollectionName">Коллекции</label><input id="newCollectionName" type="text" list="availableCollections" autocomplete="off" maxlength="80" placeholder="Название коллекции"><datalist id="availableCollections"></datalist><button type="button" id="newCollectionButton">Добавить</button></div><div id="cityCollectionChips" class="linked-cities"></div>';
+ const name=$('newCollectionName');
  form.saveCollections=()=>{
    for(const set of created)userCollections.push(set);
    created.length=0;
@@ -1542,7 +1572,7 @@ function setupCityCollections(item,form){
  };
  function render(){
    const all=[...userCollections,...created];
-   select.innerHTML='<option value="">Выбрать коллекцию</option>'+all.filter(set=>!membership.has(set.id)).map(set=>'<option value="'+esc(set.id)+'">'+esc(set.title)+'</option>').join('');
+   $('availableCollections').innerHTML=all.filter(set=>!membership.has(set.id)).map(set=>'<option value="'+esc(set.title)+'"></option>').join('');
    const chips=$('cityCollectionChips');
    chips.replaceChildren();
    for(const set of all.filter(list=>membership.has(list.id))){
@@ -1552,7 +1582,6 @@ function setupCityCollections(item,form){
      chips.append(button);
    }
  }
- select.onchange=()=>{if(select.value){membership.add(select.value);dirty=true;render();}};
  $('newCollectionButton').onclick=()=>{
    const title=name.value.trim().slice(0,80);
    if(!title)return;
@@ -1565,6 +1594,9 @@ function setupCityCollections(item,form){
    }
    membership.add(set.id);name.value='';dirty=true;render();
  };
+ name.oninput=e=>{if(e.inputType==='insertReplacementText'||e.inputType==null){
+   if([...userCollections,...created].some(set=>set.title===name.value))$('newCollectionButton').click();
+ }};
  name.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('newCollectionButton').click();}};
  render();
 }
@@ -1714,8 +1746,16 @@ function startSharedAtlas(){
 }
 
 ;
-const CITY_TYPES=Object.keys(TYPES).filter(type=>type!=='core'&&(!LINE_TYPES.has(type)||type==='frontier'));
+const CITY_TYPES=Object.keys(TYPES).filter(type=>type!=='core'&&!LINE_TYPES.has(type));
 const canonicalType=type=>type==='current'?'vector':type;
+function migrateCityFrontier(item){
+ if(!isCity(item)||!(item.type==='frontier'||item.types?.includes('frontier')||item.sections?.some(section=>section.type==='frontier')))return item;
+ const remaining=(item.types||[]).filter(type=>type!=='frontier'&&type!=='core');
+ const type=item.type==='frontier'?(remaining[0]||'core'):item.type;
+ const sections=item.sections||[];
+ const article=[item.article,...sections.filter(section=>section.type==='frontier'||section.type===type).map(section=>section.article)].filter(Boolean).join('');
+ return {...item,type,article,types:[...new Set([type,...remaining])],sections:sections.filter(section=>section.type!=='frontier'&&section.type!==type)};
+}
 function configurationTypes(item){
  return [...new Set([item.type,...(Array.isArray(item.types)?item.types:[])].map(canonicalType))].filter(type=>Object.hasOwn(TYPES,type));
 }
@@ -1831,19 +1871,21 @@ function setupSchemeEditor(item){
  const form=$('editorForm'),panel=$('schemeControls');
  let image=validCustomScheme(item.customScheme);
  let panX=finiteSchemeNumber(item.schemePanX),panY=finiteSchemeNumber(item.schemePanY),automatic=Boolean(item.schemeAuto);
- panel.innerHTML='<label class="scheme-scale">Масштаб схемы<input id="schemeZoom" type="number" min="0.01" step="any" value="'+Number(((item.schemeZoom||1)*100).toPrecision(8))+'" aria-label="Масштаб схемы"><output id="schemeZoomValue">%</output></label><div id="schemePreview"></div><div class="scheme-navigation"><button type="button" id="schemeSmaller" aria-label="Уменьшить схему">−</button><button type="button" id="schemeLarger" aria-label="Увеличить схему">+</button><button type="button" id="schemeCenter">Центр города</button><button type="button" id="schemeFit">Вписать</button></div><div class="scheme-upload"><button type="button" id="uploadScheme">Загрузить свою схему</button><input id="schemeFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" hidden><button type="button" id="resetScheme">Автоматическая схема</button><button type="button" id="restoreBuiltinScheme">Исходная схема</button></div>';
+ panel.innerHTML='<div class="scheme-settings"><label class="coast-switch"><input type="checkbox" role="switch" id="schemeCoast">Береговая линия</label><label class="scheme-scale">Масштаб схемы<input id="schemeZoom" type="number" min="0.01" step="any" value="'+Number(((item.schemeZoom||1)*100).toPrecision(8))+'" aria-label="Масштаб схемы"><output id="schemeZoomValue">%</output></label><button type="button" id="schemeSmaller" aria-label="Уменьшить схему">−</button><button type="button" id="schemeLarger" aria-label="Увеличить схему">+</button></div><div id="schemePreview"></div><div class="scheme-navigation"><button type="button" id="schemeCenter">Центрировать по городу</button><button type="button" id="schemeFit">Вписать</button><button type="button" id="uploadScheme">Загрузить свою схему</button></div><div class="scheme-upload"><input id="schemeFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" hidden><button type="button" id="resetScheme">Автоматическая схема</button><button type="button" id="restoreBuiltinScheme">Исходная схема</button></div>';
  const slider=$('schemeZoom');
+ const coast=$('schemeCoast');coast.checked=Boolean(item.schemeCoast);
+ coast.onchange=()=>{dirty=true;form.renderSchemePreview();};
  const fixedScheme=()=>Boolean(image||SCHEME[item.id]&&!automatic);
  form.readSchemeZoom=()=>positiveSchemeZoom(Number(slider.value)/100);
- form.readSchemeView=()=>({schemePanX:panX,schemePanY:panY,schemeAuto:automatic});
+ form.readSchemeView=()=>({schemePanX:panX,schemePanY:panY,schemeAuto:automatic,schemeCoast:coast.checked});
  form.readCustomScheme=()=>image;
  form.renderSchemePreview=()=>{
    $('schemeZoomValue').textContent='%';
    slider.disabled=fixedScheme();$('resetScheme').hidden=!fixedScheme();
    $('restoreBuiltinScheme').hidden=!SCHEME[item.id]||!automatic&&!image;
-   for(const button of panel.querySelectorAll('.scheme-navigation button'))button.disabled=fixedScheme();
+   for(const control of [coast,$('schemeCenter'),$('schemeFit'),$('schemeSmaller'),$('schemeLarger')])control.disabled=fixedScheme();
    const state=form.readRelations?.()||item;
-   const draft={...item,...state,schemeZoom:form.readSchemeZoom(),schemePanX:panX,schemePanY:panY,schemeAuto:automatic,customScheme:image};
+   const draft={...item,...state,schemeZoom:form.readSchemeZoom(),schemePanX:panX,schemePanY:panY,schemeAuto:automatic,schemeCoast:coast.checked,customScheme:image};
    $('schemePreview').innerHTML=displayDiagram(draft);
  };
  slider.oninput=()=>{automatic=true;dirty=true;form.renderSchemePreview();};
@@ -2229,7 +2271,9 @@ function normalize(arr){
  return arr.map(raw=>{
    if(!raw||!Object.hasOwn(TYPES,canonicalType(raw.type))||typeof raw.lat!=='number'||typeof raw.lon!=='number'||!Number.isFinite(raw.lat)||!Number.isFinite(raw.lon))throw new Error('Неверный знак');
    const id=String(raw.id||'');if(!/^[\w-]{1,60}$/.test(id)||ids.has(id))throw new Error('Неверный идентификатор');ids.add(id);
+   raw=migrateCityFrontier(raw);
    let type=canonicalType(raw.type);
+   if(type==='channel'&&raw.geometry&&BUILTIN_FEATURES.some(feature=>feature.id===id&&feature.type==='river'&&feature.title===raw.title))type='river';
    if(type==='core'&&(!raw.geometry||raw.geometry.type==='Point')){
      const actual=raw.types?.find(key=>CITY_TYPES.includes(key));
      if(actual){
@@ -2244,13 +2288,14 @@ function normalize(arr){
    const geometry=raw.geometry?(type==='lake'?waterArea(readGeometry(raw.geometry)):readGeometry(raw.geometry)):null;
    const links=Array.isArray(raw.links)?[...new Set(raw.links.filter(id=>typeof id==='string'&&/^[\w-]{1,60}$/.test(id)))].slice(0,400):[];
    const natural=Array.isArray(raw.natural)?[...new Set(raw.natural.filter(id=>NATURAL_BY_ID.has(id)))].slice(0,100):[];
-   return {id,type,...(raw.deleted&&sourceObject(id)?{deleted:true}:{}),customScheme:validCustomScheme(raw.customScheme),schemeZoom:positiveSchemeZoom(raw.schemeZoom),schemePanX:finiteSchemeNumber(raw.schemePanX),schemePanY:finiteSchemeNumber(raw.schemePanY),schemeAuto:Boolean(raw.schemeAuto),...(!raw.geometry||raw.geometry.type==='Point'?{types,sections}:{}),natural,excluded:drawingIds(raw.excluded),related:drawingIds(raw.related),peers:drawingIds(raw.peers).filter(peer=>peer!==id),...(geometry?{geometry,links}:{}),title:String(raw.title||TYPES[type].name).trim().slice(0,100)||TYPES[type].name,place:String(raw.place||'').trim().slice(0,100),lat:clamp(raw.lat,-MAX_LAT,MAX_LAT),lon:wrap(raw.lon),angle:clamp(Number(raw.angle)||0,-180,180),size:clamp(Number(raw.size)||1,.7,1.5),article:cleanHTML(raw.article),...(original?{example:original.example,source:original.source,lesson:original.lesson,number:original.number,pages:original.pages}:{})};
+   return {id,type,...(raw.deleted&&sourceObject(id)?{deleted:true}:{}),customScheme:validCustomScheme(raw.customScheme),schemeZoom:positiveSchemeZoom(raw.schemeZoom),schemePanX:finiteSchemeNumber(raw.schemePanX),schemePanY:finiteSchemeNumber(raw.schemePanY),schemeAuto:Boolean(raw.schemeAuto),schemeCoast:raw.schemeCoast===true,...(!raw.geometry||raw.geometry.type==='Point'?{types,sections}:{}),natural,excluded:drawingIds(raw.excluded),related:drawingIds(raw.related),peers:drawingIds(raw.peers).filter(peer=>peer!==id),...(geometry?{geometry,links}:{}),title:String(raw.title||TYPES[type].name).trim().slice(0,100)||TYPES[type].name,place:String(raw.place||'').trim().slice(0,100),lat:clamp(raw.lat,-MAX_LAT,MAX_LAT),lon:wrap(raw.lon),angle:clamp(Number(raw.angle)||0,-180,180),size:clamp(Number(raw.size)||1,.7,1.5),article:cleanHTML(raw.article),...(original?{example:original.example,source:original.source,lesson:original.lesson,number:original.number,pages:original.pages}:{})};
  });
 }
 const BASE_V2=BASE+'-lectures';
 const PREVIOUS_STORAGE_KEY=BASE+'-geometry';
 const STORAGE_KEY=BASE+'-catalog';
 const NEW_LECTURES=new Set(['timbuktu','gao','sokoto','kano','kukawa','el-fasher','el-obeid','kyoto','kobe','osaka'].map(name=>'lec-'+name));
+for(const city of STARTERS)Object.assign(city,migrateCityFrontier(city));
 let items=structuredClone(STARTERS);
 try{
  const current=localStorage.getItem(STORAGE_KEY);
@@ -2498,7 +2543,32 @@ function renderDetail(){
  $('closeItem').onclick=closeDetail;
  const expand=$('expandSheet');
  const updateExpansion=()=>{const expanded=detail.classList.contains('sheet-expanded');expand.setAttribute('aria-expanded',String(expanded));expand.setAttribute('aria-label',expanded?'Свернуть описание':'Развернуть описание');};
+ bindMobileSheet(updateExpansion);
  updateExpansion();expand.onclick=()=>{detail.classList.toggle('sheet-expanded');updateExpansion();};
+}
+function bindMobileSheet(updateExpansion){
+ let gesture=null;
+ detail.ontouchstart=e=>{
+   gesture=null;
+   if(!matchMedia('(max-width:680px)').matches||mode!=='view'||e.touches.length!==1||e.target.closest('button,a,input'))return;
+   const header=e.target.closest('.detail-top');
+   if(!header&&detail.scrollTop>1)return;
+   gesture={x:e.touches[0].clientX,y:e.touches[0].clientY,header};
+ };
+ detail.ontouchmove=e=>{
+   if(!gesture||e.touches.length!==1){gesture=null;return;}
+   const dy=e.touches[0].clientY-gesture.y,dx=e.touches[0].clientX-gesture.x;
+   if(Math.abs(dx)>Math.abs(dy)+7||(!gesture.header&&dy< -7)){gesture=null;return;}
+   if(Math.abs(dy)>7&&e.cancelable)e.preventDefault();
+ };
+ detail.ontouchcancel=()=>{gesture=null;};
+ detail.ontouchend=e=>{
+   if(!gesture)return;
+   const dy=e.changedTouches[0].clientY-gesture.y;gesture=null;
+   if(Math.abs(dy)<42)return;
+   if(dy>0&&!detail.classList.contains('sheet-expanded')){closeDetail();return;}
+   detail.classList.toggle('sheet-expanded',dy<0);detail.scrollTop=0;updateExpansion();
+ };
 }
 function toolButton(label,title,content,command){return '<button type="button" aria-label="'+title+'" title="'+title+'" data-command="'+command+'">'+(content||label)+'</button>';}
 
@@ -2511,11 +2581,21 @@ function bindArticleEditors(container){
  for(const editor of container.querySelectorAll('.editable')){
    if(editor.dataset.bound)continue;editor.dataset.bound='true';
    editor.addEventListener('paste',event=>{event.preventDefault();const text=event.clipboardData?.getData('text/plain')||'';if(text)document.execCommand('insertText',false,text);});
+   editor.addEventListener('keydown',event=>{
+     if(!(event.ctrlKey||event.metaKey)||event.shiftKey||event.altKey)return;
+     const command={KeyB:'bold',KeyI:'italic',KeyK:getSelection().isCollapsed?'image':'link'}[event.code];
+     if(command){event.preventDefault();event.stopPropagation();format(command);}
+   });
    editor.addEventListener('drop',event=>event.preventDefault());
  }
  for(const button of container.querySelectorAll('.toolbar button')){
    if(button.dataset.bound)continue;button.dataset.bound='true';
-   button.addEventListener('pointerdown',event=>event.preventDefault());button.onclick=()=>format(button.dataset.command);
+   button.addEventListener('pointerdown',event=>event.preventDefault());button.onclick=()=>{
+     const target=button.closest('.toolbar').nextElementSibling;
+     if(target?.matches('.editable')&&!target.contains(getSelection().anchorNode))target.focus();
+     format(button.dataset.command);
+   };
+   if(['bold','italic','heading'].includes(button.dataset.command))button.setAttribute('aria-pressed','false');
  }
 }
 
@@ -2699,6 +2779,18 @@ function cursorRange(){
  const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);return r;
 }
 function restoreRange(range){const ed=currentArticleEditor(range);if(!ed||!range)return;ed.focus();const sel=getSelection();sel.removeAllRanges();sel.addRange(range);}
+function updateFormatState(){
+ if(mode!=='edit'||!$('editorForm'))return;
+ const selection=getSelection(),node=selection.anchorNode;
+ const element=node?.nodeType===1?node:node?.parentElement;
+ const editor=element?.closest('.editable');
+ for(const button of $('editorForm').querySelectorAll('.toolbar [aria-pressed]')){
+   const command=button.dataset.command;
+   const active=editor&&button.closest('.toolbar').nextElementSibling===editor&&(command==='heading'?Boolean(element.closest('h3')):document.queryCommandState(command));
+   button.setAttribute('aria-pressed',String(Boolean(active)));
+ }
+}
+document.addEventListener('selectionchange',updateFormatState);
 function format(cmd){
  const range=cursorRange();if(!range)return;
  if(cmd==='link'||cmd==='image'){
@@ -2708,9 +2800,9 @@ function format(cmd){
    $('fileWrap').hidden=cmd!=='image';$('insertValue').value='';$('insertFile').value='';$('insertDialog').showModal();$('insertValue').focus();return;
  }
  restoreRange(range);
- if(cmd==='paragraph'||cmd==='heading')document.execCommand('formatBlock',false,cmd==='paragraph'?'p':'h3');
+ if(cmd==='paragraph'||cmd==='heading')document.execCommand('formatBlock',false,cmd==='paragraph'||String(document.queryCommandValue('formatBlock')).toLowerCase()==='h3'?'p':'h3');
  else document.execCommand(cmd,false);
- dirty=true;
+ updateFormatState();dirty=true;
 }
 $('insertCancel').onclick=()=>$('insertDialog').close();
 $('insertForm').onsubmit=async e=>{

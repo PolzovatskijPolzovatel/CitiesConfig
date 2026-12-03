@@ -212,6 +212,30 @@ html,body,#workspace{width:100%;height:100%;overflow:hidden}
 #historyRestore,#historyRestoreYes{margin-top:12px;background:#e0eedf}
 #historyConfirm{padding:12px;border:1px solid #c8d5c8;border-radius:8px;margin-top:10px}
 @media(max-width:680px){.undo-controls button{min-width:44px;min-height:44px}.palette-undo{display:inline-flex}.history-dialog{max-height:calc(100dvh - 24px)}}
+
+.editor-fields label,.compact-collection,.compact-relation{display:grid;grid-template-columns:5.9rem minmax(0,1fr);align-items:center;gap:5px;font-size:11px;font-weight:650;color:#526457}
+.compact-collection,.compact-relation{grid-template-columns:5.9rem minmax(0,1fr) auto;margin:7px 0}
+.compact-collection input,.compact-relation input,.compact-collection button,#naturalMapPick{box-sizing:border-box;min-width:0;height:34px;border:1px solid #dce2d6;border-radius:7px;margin:0;padding:4px 6px}
+.compact-collection input,.compact-relation input{width:100%;font-size:12px}
+.scheme-settings,.scheme-navigation{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;margin:8px 0}
+.coast-switch,.scheme-settings .scheme-scale{display:flex;align-items:center;gap:4px;font-size:11px;line-height:1.2;margin:0}
+.coast-switch{margin-right:auto}
+.coast-switch input{appearance:none;width:26px;height:15px;border-radius:10px;background:#a8b3ab;position:relative;flex-shrink:0;margin:0}
+.coast-switch input::after{content:'';position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:50%;background:white}
+.coast-switch input:checked{background:#40775b}.coast-switch input:checked::after{left:13px}
+.scheme-scale input{width:4.5em;min-width:0}.scheme-settings button{padding:4px 6px;min-width:24px}
+.scheme-navigation button{flex:1;line-height:1.15;min-height:32px}
+.toolbar button[aria-pressed=true]{background:#d3e7da;border-color:#658c74;color:#174b30}
+.map-feature.shape-river .line{stroke:#357e99;stroke-dasharray:none;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:680px){
+ #workspace:not(.editing)>.detail:not([hidden]){animation:sheet-arrive .22s ease-out;overscroll-behavior:contain}
+ #workspace>.detail .detail-top{touch-action:none}
+ #workspace>.detail .detail-top::before{content:'';position:absolute;top:4px;left:calc(50% - 17px);width:34px;height:4px;border-radius:4px;background:#b4bfb6}
+ .editor-fields label,.compact-relation,.compact-collection{grid-template-columns:4.5rem minmax(0,1fr)}
+ .compact-relation,.compact-collection{grid-template-columns:4.5rem minmax(0,1fr) auto}
+}
+@keyframes sheet-arrive{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#workspace:not(.editing)>.detail:not([hidden]){animation:none}}
 </style>
 </head>
 <body>
@@ -255,5 +279,5 @@ html,body,#workspace{width:100%;height:100%;overflow:hidden}
 <dialog id="insertDialog"><form id="insertForm" method="dialog"><h2 id="insertTitle"></h2><label id="insertLabel" for="insertValue"></label><input id="insertValue" type="url" placeholder="https://…" autocomplete="off"><label id="fileWrap">Или выбрать изображение с устройства<input id="insertFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><div class="dialog-actions"><button type="button" id="insertCancel">Отмена</button><button type="submit" class="primary">Вставить</button></div></form></dialog>
 <dialog id="importDialog"><form method="dialog"><h2>Открыть копию атласа?</h2><p id="importText"></p><div class="dialog-actions"><button value="cancel" autofocus>Отмена</button><button value="replace" class="primary">Открыть копию</button></div></form></dialog>
 
-<script type="module" src="./atlas.js?v=20261203-cartoids"></script>
+<script type="module" src="./atlas.js?v=20261203-editor2"></script>
 </body></html>
