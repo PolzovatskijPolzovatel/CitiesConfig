@@ -1368,7 +1368,7 @@ function coastForDiagram(item,scale,originX,originY){
    const embedded=document.getElementById('embeddedCoast');
    if(embedded)schemeCoastRows=JSON.parse(embedded.textContent);
    else {
-     if(!schemeCoastRequest)schemeCoastRequest=fetch('./scheme-coast.json').then(response=>{
+     if(!schemeCoastRequest)schemeCoastRequest=fetch('./scheme-coast.json?v=ocean1').then(response=>{
        if(!response.ok)throw Error();return response.json();
      }).then(rows=>{
        schemeCoastRows=rows;
@@ -1386,7 +1386,7 @@ function coastForDiagram(item,scale,originX,originY){
    for(const [west,north,east,south,path] of schemeCoastRows){
      if(west<=right&&east>=left&&north<=bottom&&south>=top)paths.push(path);
    }
-   if(paths.length)output.push('<path transform="translate('+dx+' '+dy+') scale('+scale+')" d="'+paths.join('')+'" vector-effect="non-scaling-stroke" stroke="#688c97" stroke-width="1.1" fill="none"/>');
+   if(paths.length)output.push('<path transform="translate('+dx+' '+dy+') scale('+scale+')" d="'+paths.join('')+'" stroke="none" fill="#cfe5ed" fill-rule="nonzero"/>');
  }
  return '<g class="scheme-coast">'+output.join('')+'</g>';
 }
@@ -1871,7 +1871,7 @@ function setupSchemeEditor(item){
  const form=$('editorForm'),panel=$('schemeControls');
  let image=validCustomScheme(item.customScheme);
  let panX=finiteSchemeNumber(item.schemePanX),panY=finiteSchemeNumber(item.schemePanY),automatic=Boolean(item.schemeAuto);
- panel.innerHTML='<div class="scheme-settings"><label class="coast-switch"><input type="checkbox" role="switch" id="schemeCoast">Береговая линия</label><label class="scheme-scale">Масштаб схемы<input id="schemeZoom" type="number" min="0.01" step="any" value="'+Number(((item.schemeZoom||1)*100).toPrecision(8))+'" aria-label="Масштаб схемы"><output id="schemeZoomValue">%</output></label><button type="button" id="schemeSmaller" aria-label="Уменьшить схему">−</button><button type="button" id="schemeLarger" aria-label="Увеличить схему">+</button></div><div id="schemePreview"></div><div class="scheme-navigation"><button type="button" id="schemeCenter">Центрировать по городу</button><button type="button" id="schemeFit">Вписать</button><button type="button" id="uploadScheme">Загрузить свою схему</button></div><div class="scheme-upload"><input id="schemeFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" hidden><button type="button" id="resetScheme">Автоматическая схема</button><button type="button" id="restoreBuiltinScheme">Исходная схема</button></div>';
+ panel.innerHTML='<div class="scheme-settings"><label class="coast-switch"><input type="checkbox" role="switch" id="schemeCoast">Показать берега</label><label class="scheme-scale">Масштаб схемы<input id="schemeZoom" type="number" min="0.01" step="any" value="'+Number(((item.schemeZoom||1)*100).toPrecision(8))+'" aria-label="Масштаб схемы"><output id="schemeZoomValue">%</output></label><button type="button" id="schemeSmaller" aria-label="Уменьшить схему">−</button><button type="button" id="schemeLarger" aria-label="Увеличить схему">+</button></div><div id="schemePreview"></div><div class="scheme-navigation"><button type="button" id="schemeCenter">Центрировать по городу</button><button type="button" id="schemeFit">Вписать</button><button type="button" id="uploadScheme">Загрузить свою схему</button></div><div class="scheme-upload"><input id="schemeFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" hidden><button type="button" id="resetScheme">Автоматическая схема</button><button type="button" id="restoreBuiltinScheme">Исходная схема</button></div>';
  const slider=$('schemeZoom');
  const coast=$('schemeCoast');coast.checked=Boolean(item.schemeCoast);
  coast.onchange=()=>{dirty=true;form.renderSchemePreview();};
