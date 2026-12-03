@@ -15,6 +15,7 @@ const TYPES={
  u:{name:'U-образная',short:'U-образная',tone:'#347676',soft:'#e1eeee',glyph:'<path d="M5 5v6a7 7 0 0 0 14 0V5"/><circle cx="12" cy="18" r="1.7" fill="currentColor" stroke="none"/>'},
  radical:{name:'Радикал (√)',short:'Радикал',tone:'#776b3b',soft:'#eee9d8',glyph:'<path d="m3 11 4-2 4 10 4-14h6"/><circle cx="15" cy="5" r="1.6" fill="currentColor" stroke="none"/>'},
  divide:{name:'Связь водоразделов',short:'Водораздел',tone:'#844d69',soft:'#f1e2eb',glyph:'<path d="m3 8 6 4-6 4m18-8-6 4 6 4M9 12h6"/>'},
+ boundary:{name:'Граничный узел',short:'Граничный узел',tone:'#94640d',soft:'#f0e5cb',glyph:'<path d="M2 14Q10 14 22 8" stroke-dasharray="4 2 1 2"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/>'},
  frontier:{name:'Природный рубеж',short:'Рубеж',tone:'#94640d',soft:'#f0e5cb',glyph:'<path d="M2 14Q10 14 22 8" stroke-dasharray="4 2 1 2"/>'},
  barrier:{name:'Барьер',short:'Барьер',tone:'#805238',soft:'#f1e7dd',glyph:'<path d="M3 12h18M5 16l4-4m1 4 4-4m1 4 4-4"/>'},
  river:{name:'Река',short:'Река',tone:'#357e99',soft:'#e0eef4',glyph:'<path d="M6 3c12 5-12 10 4 18M17 4l-4 5"/>'},
@@ -1707,7 +1708,7 @@ async function syncAtlas(notify=false){
        return;
      }
      const result=await fetch(SHARED_ATLAS_URL,{method:'PUT',credentials:'omit',headers:{'Content-Type':'application/json'},
-       body:JSON.stringify({revision:remote.revision,atlas:state}),signal:AbortSignal.timeout(12000)});
+       body:JSON.stringify({revision:remote.revision,atlas:{...state,items:state.items.map(item=>renameCityType(item,'boundary','frontier'))}}),signal:AbortSignal.timeout(12000)});
      if(result.status===409)continue;
      if(result.status===413){toast('Копия слишком велика для синхронизации. Правки остались на устройстве.');return;}
      if(!result.ok)throw Error('offline');
@@ -1748,14 +1749,14 @@ function startSharedAtlas(){
 ;
 const CITY_TYPES=Object.keys(TYPES).filter(type=>type!=='core'&&!LINE_TYPES.has(type));
 const canonicalType=type=>type==='current'?'vector':type;
-function migrateCityFrontier(item){
- if(!isCity(item)||!(item.type==='frontier'||item.types?.includes('frontier')||item.sections?.some(section=>section.type==='frontier')))return item;
- const remaining=(item.types||[]).filter(type=>type!=='frontier'&&type!=='core');
- const type=item.type==='frontier'?(remaining[0]||'core'):item.type;
- const sections=item.sections||[];
- const article=[item.article,...sections.filter(section=>section.type==='frontier'||section.type===type).map(section=>section.article)].filter(Boolean).join('');
- return {...item,type,article,types:[...new Set([type,...remaining])],sections:sections.filter(section=>section.type!=='frontier'&&section.type!==type)};
+function renameCityType(item,from,to){
+ if(!isCity(item))return item;
+ const rename=type=>type===from?to:type;
+ return {...item,type:rename(item.type),
+   ...(Array.isArray(item.types)?{types:item.types.map(rename)}:{}),
+   ...(Array.isArray(item.sections)?{sections:item.sections.map(section=>({...section,type:rename(section.type)}))}:{})};
 }
+const migrateCityFrontier=item=>renameCityType(item,'frontier','boundary');
 function configurationTypes(item){
  return [...new Set([item.type,...(Array.isArray(item.types)?item.types:[])].map(canonicalType))].filter(type=>Object.hasOwn(TYPES,type));
 }
@@ -2528,6 +2529,10 @@ async function selectItem(id){
  if(missingNaturalChunks(chosen()).length)ensureNaturalData(chosen()).then(()=>{if(selected===id&&mode==='view'&&!dirty){spatialRevision++;renderDetail();refresh();}}).catch(()=>{});
 }
 function renderDetail(){
+ if(detail.hidden||!selected||mode!=='view'||detail.dataset.sheetCity!==selected){
+   detail.style.setProperty('--sheet-height','');
+   detail.dataset.sheetCity=mode==='view'&&selected||'';
+ }
  setNaturalPicking(false);
  const item=chosen();dirty=false;editPoint=null;editorRange=null;
  detail.hidden=!item||Boolean(drawing);
@@ -2544,30 +2549,54 @@ function renderDetail(){
  const expand=$('expandSheet');
  const updateExpansion=()=>{const expanded=detail.classList.contains('sheet-expanded');expand.setAttribute('aria-expanded',String(expanded));expand.setAttribute('aria-label',expanded?'Свернуть описание':'Развернуть описание');};
  bindMobileSheet(updateExpansion);
- updateExpansion();expand.onclick=()=>{detail.classList.toggle('sheet-expanded');updateExpansion();};
+ updateExpansion();expand.onclick=()=>{detail.style.setProperty('--sheet-height','');detail.classList.toggle('sheet-expanded');updateExpansion();};
 }
 function bindMobileSheet(updateExpansion){
  let gesture=null;
+ const heightAt=y=>Math.max(1,Math.min(gesture.max,gesture.startHeight+gesture.y-y));
+ const setHeight=h=>detail.style.setProperty('--sheet-height',h+'px');
  detail.ontouchstart=e=>{
    gesture=null;
-   if(!matchMedia('(max-width:680px)').matches||mode!=='view'||e.touches.length!==1||e.target.closest('button,a,input'))return;
-   const header=e.target.closest('.detail-top');
+   if(mode!=='view'||e.touches.length!==1||!matchMedia('(max-width:680px) and (any-pointer:coarse)').matches||e.target.closest('button,a,input,select'))return;
+   const header=Boolean(e.target.closest('.detail-top'));
    if(!header&&detail.scrollTop>1)return;
-   gesture={x:e.touches[0].clientX,y:e.touches[0].clientY,header};
+   const rect=detail.getBoundingClientRect(),touch=e.touches[0];
+   const workspaceRect=$('workspace').getBoundingClientRect();
+   const max=Math.max(rect.height,rect.bottom-workspaceRect.top-14);
+   gesture={x:touch.clientX,y:touch.clientY,id:touch.identifier,lastY:touch.clientY,lastTime:e.timeStamp,
+     speed:0,startHeight:rect.height,max,screenBottom:workspaceRect.bottom,header,dragging:false};
  };
  detail.ontouchmove=e=>{
    if(!gesture||e.touches.length!==1){gesture=null;return;}
-   const dy=e.touches[0].clientY-gesture.y,dx=e.touches[0].clientX-gesture.x;
-   if(Math.abs(dx)>Math.abs(dy)+7||(!gesture.header&&dy< -7)){gesture=null;return;}
-   if(Math.abs(dy)>7&&e.cancelable)e.preventDefault();
+   const touch=e.touches[0],dy=touch.clientY-gesture.y,dx=touch.clientX-gesture.x;
+   if(!gesture.dragging){
+     if(Math.abs(dx)+Math.abs(dy)<5)return;
+     if(Math.abs(dx)>Math.abs(dy)||(!gesture.header&&dy<0&&gesture.startHeight>=gesture.max-3)){gesture=null;return;}
+     gesture.dragging=true;
+   }
+   if(!e.cancelable){gesture=null;return;}
+   e.preventDefault();
+   const dt=e.timeStamp-gesture.lastTime;
+   if(dt>0){gesture.speed=(touch.clientY-gesture.lastY)/dt;gesture.lastTime=e.timeStamp;gesture.lastY=touch.clientY;}
+   setHeight(heightAt(touch.clientY));
  };
- detail.ontouchcancel=()=>{gesture=null;};
+ detail.ontouchcancel=()=>{
+   if(gesture?.dragging)setHeight(gesture.startHeight);
+   gesture=null;
+ };
  detail.ontouchend=e=>{
    if(!gesture)return;
-   const dy=e.changedTouches[0].clientY-gesture.y;gesture=null;
-   if(Math.abs(dy)<42)return;
-   if(dy>0&&!detail.classList.contains('sheet-expanded')){closeDetail();return;}
-   detail.classList.toggle('sheet-expanded',dy<0);detail.scrollTop=0;updateExpansion();
+   const touch=Array.from(e.changedTouches).find(touch=>touch.identifier===gesture.id);
+   if(!gesture.dragging||!touch){gesture=null;return;}
+   const height=heightAt(touch.clientY),down=touch.clientY-gesture.y;
+   const quick=e.timeStamp-gesture.lastTime<110&&gesture.speed>0.65;
+   const distanceToBottom=gesture.screenBottom-touch.clientY;
+   const atEdge=down>70&&(distanceToBottom<25||quick&&distanceToBottom<85);
+   const close=atEdge||down>12&&(height<40||quick&&down>55&&height<Math.min(160,gesture.startHeight*.48));
+   const expanded=height>=gesture.max-3;
+   gesture=null;
+   if(close){closeDetail();return;}
+   setHeight(Math.max(48,height));detail.classList.toggle('sheet-expanded',expanded);updateExpansion();
  };
 }
 function toolButton(label,title,content,command){return '<button type="button" aria-label="'+title+'" title="'+title+'" data-command="'+command+'">'+(content||label)+'</button>';}
@@ -2604,7 +2633,7 @@ function renderEditor(item){
  const editorLabel=shape?TYPES[item.type].name:'Город';
  detail.setAttribute('aria-label',editorLabel);
  const legacy=!item.geometry&&LINE_TYPES.has(item.type);
- const options=Object.entries(TYPES).filter(([key])=>key===item.type||(key==='core'?!shape:shape||CITY_TYPES.includes(key))).map(([k,t])=>'<option value="'+k+'"'+(k===item.type?' selected':'')+'>'+(k==='core'?'Без конфигурации':t.name)+'</option>').join('');
+ const options=Object.entries(TYPES).filter(([key])=>key===item.type||(key==='core'?!shape:shape?key!=='boundary':CITY_TYPES.includes(key))).map(([k,t])=>'<option value="'+k+'"'+(k===item.type?' selected':'')+'>'+(k==='core'?'Без конфигурации':t.name)+'</option>').join('');
  detail.innerHTML='<div class="detail-inner"><div class="editor-top"><div><h2>'+esc(editorLabel)+'</h2></div><button id="closeItem" class="detail-close" aria-label="Закрыть" title="Закрыть">'+icon('close')+'</button></div><form id="editorForm"><div class="editor-fields"><label>Название<input id="itemTitle" value="'+esc(item.title)+'" maxlength="100" required></label><label>Место или страна<input id="itemPlace" value="'+esc(item.place)+'" maxlength="100" placeholder="Например, Германия"></label><label>Условный знак<select id="itemType" aria-label="Условный знак">'+options+'</select></label><div class="editor-location"><span class="coordinates" id="editCoord">'+coord(item)+'</span><button type="button" id="moveItem">'+icon('pin')+(shape?' Изменить геометрию':legacy?' Нарисовать':' Перенести')+'</button></div></div>'+(shape?'<div id="linkControls"></div>':'<div id="configurationControls"></div><div id="naturalControls"></div><div id="cityCollections"></div>')+'<div id="schemeControls"></div>'+editorToolbar()+'<div id="editorText" role="textbox" aria-label="Текст статьи" aria-multiline="true" class="article-body editable" contenteditable="true" data-placeholder="Опишите, как конфигурация повлияла на появление города…">'+item.article+'</div><div id="additionalArticles"></div><div class="detail-actions editor-actions"><button type="submit" class="primary">'+icon('check')+' Сохранить</button><button type="button" id="deleteItem" class="delete">'+icon('trash')+' Удалить</button></div><div id="deleteConfirm" class="delete-confirm" hidden>Удалить знак и его статью?<br><button type="button" id="deleteYes">Удалить</button><button type="button" id="deleteNo">Отмена</button></div></form></div>';
  $('closeItem').onclick=closeDetail;
  let links=[...(item.links||[])];
@@ -3004,7 +3033,7 @@ const drawingTools=[
 const tools=$('tools');
 tools.innerHTML=drawingTools.map(tool=>'<button type="button" class="tool" '+tone(tool.type)+' data-tool="'+tool.key+'" aria-pressed="false">'+glyph(tool.type)+tool.label+'</button>').join('')
  +'<button type="button" class="tool" id="drawConfig">'+icon('edit')+' Конфигурация</button>'
- +'<select id="configType" aria-label="Тип рисуемой конфигурации" hidden>'+Object.entries(TYPES).filter(([key])=>key!=='core').map(([key,type])=>'<option value="'+key+'">'+type.name+'</option>').join('')+'</select>'
+ +'<select id="configType" aria-label="Тип рисуемой конфигурации" hidden>'+Object.entries(TYPES).filter(([key])=>key!=='core'&&key!=='boundary').map(([key,type])=>'<option value="'+key+'">'+type.name+'</option>').join('')+'</select>'
  +'<select id="configShape" aria-label="Форма рисунка" hidden><option value="line">Линия</option><option value="area">Полигон</option></select>'
  +'<button id="beginConfig" type="button" hidden>Рисовать</button>';
 tools.onclick=e=>{
